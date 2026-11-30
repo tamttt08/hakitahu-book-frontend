@@ -200,8 +200,10 @@ import { ChevronDown, ArrowUp, ArrowDown, Star, ShoppingCart } from 'lucide-vue-
 import { BookService } from '../services/book.service';
 import { PromotionService } from '../services/promotion.service';
 import { applyPromotionsToBooks } from '../utils/promotion';
+import { useCart } from '../composables/useCart';
 
 const router = useRouter();
+const { addToCart } = useCart();
 
 const PAGE_SIZE = 8;
 
@@ -278,10 +280,5 @@ const formatPrice = (price) => {
 
 const goToDetail = (bookId) => {
   router.push({ path: '/product-detail', query: { id: bookId } });
-};
-
-const addToCart = (book) => {
-  const finalPrice = book.hasDiscount ? book.salePrice : book.price;
-  alert(`Đã thêm "${book.title}" (${formatPrice(finalPrice)}) vào giỏ hàng!`);
 };
 </script>

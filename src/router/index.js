@@ -3,6 +3,7 @@ import Home from '../views/Home.vue';
 import Categories from '../views/Categories.vue';
 import Cart from '../views/Cart.vue';
 import Checkout from '../views/Checkout.vue';
+import PaymentGateway from '../views/PaymentGateway.vue';
 import ProductDetail from '../views/ProductDetail.vue';
 import OrderSuccess from '../views/OrderSuccess.vue';
 import Profile from '../views/Profile.vue';
@@ -29,6 +30,7 @@ const routes = [
     { path: '/', component: Home },
     { path: '/categories', component: Categories },
     { path: '/product-detail', component: ProductDetail },
+    { path: '/cart', component: Cart },
     { path: '/new-arrivals', component: NewArrivals },
     { path: '/promotions', component: Promotions },
     { path: '/verify', component: VerifyEmail },
@@ -41,8 +43,8 @@ const routes = [
     { path: '/register', component: Register },
 
     // === 3. CÁC TRANG CẦN ĐĂNG NHẬP (Dành cho User/Khách hàng) ===
-    { path: '/cart', component: Cart, meta: { requiresAuth: true } },
     { path: '/checkout', component: Checkout, meta: { requiresAuth: true } },
+    { path: '/payment-gateway', component: PaymentGateway, meta: { requiresAuth: true } },
     { path: '/order-success', component: OrderSuccess, meta: { requiresAuth: true } },
     { path: '/profile', component: Profile, meta: { requiresAuth: true } },
     { path: '/order-history', component: OrderHistory, meta: { requiresAuth: true } },
@@ -77,9 +79,9 @@ router.beforeEach((to, from, next) => {
         try { user = JSON.parse(userData); } catch (e) { }
     }
 
-    // 1. Chặn người dùng vãng lai vào các trang cần đăng nhập (như Profile, Giỏ hàng, Admin,...)
+    // 1. Chặn người dùng vãng lai vào các trang cần đăng nhập (như Checkout, Profile, Admin,...)
     if (to.meta.requiresAuth && !token) {
-        return next('/login');
+        return next({ path: '/login', query: { redirect: to.fullPath } });
     }
 
     // 2. Phân quyền chặt chẽ (Chặn User thường tự gõ link /admin hoặc /shipper)

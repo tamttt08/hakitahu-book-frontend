@@ -188,9 +188,11 @@ import { BookService } from '../services/book.service';
 import { CategoryService } from '../services/category.service';
 import { PromotionService } from '../services/promotion.service';
 import { applyPromotionsToBooks } from '../utils/promotion';
+import { useCart } from '../composables/useCart';
 
 const route = useRoute();
 const router = useRouter();
+const { addToCart } = useCart();
 
 const books = ref([]);
 const categories = ref([]);
@@ -303,10 +305,5 @@ const formatPrice = (price) => {
 
 const goToDetail = (bookId) => {
   router.push({ path: '/product-detail', query: { id: bookId } });
-};
-
-const addToCart = (book) => {
-  const finalPrice = book.hasDiscount ? book.salePrice : book.price;
-  alert(`Đã thêm "${book.title}" (${formatPrice(finalPrice)}) vào giỏ hàng!`);
 };
 </script>
