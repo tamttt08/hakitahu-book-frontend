@@ -35,8 +35,9 @@
           <router-link to="/cart" class="flex items-center gap-1 hover:text-[#308ce8] transition-colors relative">
             <ShoppingCart class="w-6 h-6" />
             <span
-              class="absolute -top-2 -right-2 bg-[#308ce8] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-              {{ cartItemsCount }}
+              v-if="cartCount > 0"
+              class="absolute -top-2 -right-2 bg-[#308ce8] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center shadow-sm">
+              {{ cartCount > 99 ? '99+' : cartCount }}
             </span>
           </router-link>
 
@@ -105,14 +106,16 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { Search, ShoppingCart, UserCircle, User, LayoutDashboard } from 'lucide-vue-next';
+import { useCart } from '../composables/useCart';
 
 const router = useRouter();
 const route = useRoute();
 
+const { cartCount, fetchCart } = useCart();
+
 const searchQuery = ref('');
 const isLoggedIn = ref(false);
 const currentUser = ref(null);
-const cartItemsCount = ref(0);
 
 // Kiểm tra quyền Admin an toàn
 const isAdmin = computed(() => {
@@ -143,6 +146,7 @@ const checkAuthStatus = () => {
 // 1. Kiểm tra ngay khi Header vừa xuất hiện lần đầu
 onMounted(() => {
   checkAuthStatus();
+  fetchCart();
 });
 
 // 2. Tự động kiểm tra lại mỗi khi chuyển trang (VD: từ /login đẩy về /)
@@ -150,6 +154,7 @@ watch(
   () => route.fullPath,
   () => {
     checkAuthStatus();
+    fetchCart();
   }
 );
 
@@ -164,6 +169,7 @@ const handleLogout = () => {
   localStorage.removeItem('user');
   
   checkAuthStatus();
+  fetchCart();
   router.push('/login');
 };
 </script>

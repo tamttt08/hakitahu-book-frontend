@@ -221,8 +221,10 @@ import { Bolt, ChevronRight, Star, ArrowLeft, ArrowRight, BookOpen, Award } from
 import { BookService } from '../services/book.service';
 import { PromotionService } from '../services/promotion.service';
 import { applyPromotionsToBooks } from '../utils/promotion';
+import { useCart } from '../composables/useCart';
 
 const router = useRouter();
+const { addToCart } = useCart();
 const books = ref([]);
 const promotions = ref([]);
 const isLoading = ref(true);
@@ -346,9 +348,4 @@ onMounted(() => {
 onUnmounted(() => {
   clearInterval(timer);
 });
-
-const addToCart = (book) => {
-  const finalPrice = book.hasDiscount ? book.salePrice : book.price;
-  alert(`Đã thêm "${book.title}" (${formatPrice(finalPrice)}) vào giỏ hàng!`);
-};
 </script>

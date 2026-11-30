@@ -339,7 +339,7 @@
               </div>
 
               <button
-                @click.stop="addToCart(item)"
+                @click.stop="addToCartItem(item)"
                 :disabled="item.book.quantity <= 0"
                 title="Thêm vào giỏ hàng"
                 class="p-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white disabled:opacity-40 disabled:pointer-events-none transition-colors shrink-0"
@@ -371,8 +371,10 @@ import { useRouter } from 'vue-router';
 import { Zap, Ticket, Copy, Check, Clock, ShoppingCart, Sparkles, ChevronDown } from 'lucide-vue-next';
 import { VoucherService } from '../services/voucher.service';
 import { PromotionService } from '../services/promotion.service';
+import { useCart } from '../composables/useCart';
 
 const router = useRouter();
+const { addToCart } = useCart();
 
 const PAGE_SIZE = 8;
 const vouchers = ref([]);
@@ -579,7 +581,14 @@ const goToDetail = (bookId) => {
   router.push({ path: '/product-detail', query: { id: bookId } });
 };
 
-const addToCart = (item) => {
-  alert(`Đã thêm "${item.book.title}" (giá ưu đãi ${formatPrice(item.salePrice)}) vào giỏ hàng!`);
+const addToCartItem = (item) => {
+  if (!item || !item.book) return;
+  const bookToCart = {
+    ...item.book,
+    price: item.salePrice,
+    hasDiscount: true,
+    salePrice: item.salePrice
+  };
+  addToCart(bookToCart);
 };
 </script>
