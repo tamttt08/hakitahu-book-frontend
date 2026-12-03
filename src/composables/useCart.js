@@ -7,6 +7,13 @@ const isLoading = ref(false);
 const cartToast = ref({ show: false, message: '', type: 'success' });
 let toastTimer = null;
 
+// Trạng thái Modal chọn số lượng trước khi thêm vào giỏ hàng
+const addToCartModal = ref({
+  open: false,
+  book: null,
+  quantity: 1
+});
+
 // Phiên thanh toán hiện tại (hỗ trợ cả "Mua ngay" lẫn "Chọn từng món trong giỏ")
 const readStoredCheckoutSession = () => {
   try {
@@ -248,15 +255,39 @@ export function useCart() {
     sessionStorage.removeItem('checkout_session');
   };
 
+  // Mở Modal chọn số lượng trước khi thêm vào giỏ hàng
+  const openAddToCartModal = (book, defaultQuantity = 1) => {
+    if (!book) return;
+    const stock = Number(book.quantity ?? book.stockQuantity ?? 999);
+    const title = book.title || book.bookTitle || 'Sách';
+    if (stock <= 0) {
+      showToast(`Sách "${title}" hiện đã hết hàng!`, 'error');
+      return;
+    }
+    const safeQty = Math.min(Math.max(1, Number(defaultQuantity) || 1), stock);
+    addToCartModal.value = {
+      open: true,
+      book,
+      quantity: safeQty
+    };
+  };
+
+  const closeAddToCartModal = () => {
+    addToCartModal.value.open = false;
+  };
+
   return {
     cartItems,
     cartCount,
     cartSubtotal,
     isLoading,
     cartToast,
+    addToCartModal,
     checkoutSession,
     fetchCart,
     addToCart,
+    openAddToCartModal,
+    closeAddToCartModal,
     updateQuantity,
     removeFromCart,
     clearCart,

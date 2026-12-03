@@ -374,7 +374,7 @@ import { PromotionService } from '../services/promotion.service';
 import { useCart } from '../composables/useCart';
 
 const router = useRouter();
-const { addToCart } = useCart();
+const { openAddToCartModal } = useCart();
 
 const PAGE_SIZE = 8;
 const vouchers = ref([]);
@@ -586,9 +586,10 @@ const addToCartItem = (item) => {
   const bookToCart = {
     ...item.book,
     price: item.salePrice,
+    originalPrice: item.originalPrice ?? item.book.price,
     hasDiscount: true,
     salePrice: item.salePrice
   };
-  addToCart(bookToCart);
+  openAddToCartModal(bookToCart);
 };
 </script>

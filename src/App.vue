@@ -9,6 +9,9 @@
 
     <Footer v-if="!isAuthLayout" />
 
+    <!-- Modal chọn số lượng thêm vào giỏ hàng toàn cục -->
+    <AddToCartModal />
+
     <!-- Toast thông báo Giỏ hàng toàn cục -->
     <div
       v-if="cartToast.show"
@@ -26,6 +29,7 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import Header from './components/Header.vue';
 import Footer from './components/Footer.vue';
+import AddToCartModal from './components/AddToCartModal.vue';
 import { useCart } from './composables/useCart';
 
 const route = useRoute();

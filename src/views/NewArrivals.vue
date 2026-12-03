@@ -165,7 +165,7 @@
             </div>
 
             <button
-              @click.stop="addToCart(book)"
+              @click.stop="openAddToCartModal(book)"
               :disabled="book.quantity <= 0"
               title="Thêm vào giỏ hàng"
               class="p-2.5 rounded-xl bg-[#308ce8]/10 text-[#308ce8] hover:bg-[#308ce8] hover:text-white disabled:opacity-40 disabled:pointer-events-none transition-colors shrink-0"
@@ -203,7 +203,7 @@ import { applyPromotionsToBooks } from '../utils/promotion';
 import { useCart } from '../composables/useCart';
 
 const router = useRouter();
-const { addToCart } = useCart();
+const { openAddToCartModal } = useCart();
 
 const PAGE_SIZE = 8;
 
