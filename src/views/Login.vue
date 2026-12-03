@@ -68,7 +68,7 @@ const router = useRouter();
 const route = useRoute();
 const { fetchCart } = useCart();
 const formData = reactive({ username: '', password: '' });
-const error = ref('');
+const error = ref(route.query.error === 'locked' ? 'Tài khoản của bạn đã bị khóa bởi quản trị viên!' : '');
 const showPassword = ref(false); // Biến kiểm soát ẩn/hiện mật khẩu
 
 const handleSubmit = async () => {
