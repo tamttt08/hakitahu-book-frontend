@@ -82,12 +82,28 @@
             <img :src="book.image || 'https://placehold.co/300x450?text=No+Image'" :alt="book.title"
               class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
               referrerpolicy="no-referrer" />
+<<<<<<< Updated upstream
             
             <!-- Tag Danh mục góc trên -->
             <div v-if="book.category" class="absolute top-2 left-2 bg-[#308ce8] text-white text-[10px] font-bold px-2 py-1 rounded-lg">
               {{ book.category.categoryName }}
             </div>
 
+=======
+
+            <!-- Tag Danh mục góc trên bên trái -->
+            <div v-if="book.category"
+              class="absolute top-2 left-2 max-w-[calc(100%-16px)] truncate bg-[#308ce8] text-white text-[10px] font-bold px-2 py-1 rounded-lg">
+              {{ book.category.categoryName }}
+            </div>
+
+            <!-- Nhãn % giảm giá góc dưới bên phải -->
+            <div v-if="book.hasDiscount"
+              class="absolute bottom-2 right-2 bg-rose-600 text-white text-[11px] font-black px-2 py-1 rounded-lg shadow-md group-hover:opacity-0 transition-opacity duration-200">
+              -{{ book.discountPercent }}%
+            </div>
+
+>>>>>>> Stashed changes
             <!-- Nhãn hết hàng nếu quantity <= 0 -->
             <div v-if="book.quantity <= 0" class="absolute inset-0 bg-black/50 flex items-center justify-center">
               <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-lg uppercase">Hết hàng</span>
