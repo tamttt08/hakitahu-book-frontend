@@ -42,5 +42,22 @@ export const OrderService = {
 
   adminUpdateOrder(orderId, payload) {
     return api.put(`/orders/admin/${orderId}`, payload);
+  },
+
+  // === DÀNH CHO SHIPPER ===
+  shipperGetMyDeliveries() {
+    return api.get('/orders/shipper/my-deliveries');
+  },
+
+  shipperUpdateOrder(orderId, payload) {
+    return api.put(`/orders/shipper/${orderId}`, payload);
+  },
+
+  uploadDeliveryProof(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post('/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
   }
 };
