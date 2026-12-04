@@ -76,9 +76,13 @@
                     class="p-2 text-slate-400 hover:text-[#ec5b13] hover:bg-[#ec5b13]/10 rounded-lg transition-colors">
                     <Edit3 class="w-5 h-5" />
                   </button>
-                  <button v-if="u.userId !== currentAdminId" @click="handleDeleteUser(u)" title="Xóa người dùng"
-                    class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                    <Trash2 class="w-5 h-5" />
+                  <button v-if="u.userId !== currentAdminId" @click="handleToggleLockUser(u)"
+                    :title="u.status !== false ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
+                    :class="u.status !== false
+                      ? 'p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors'
+                      : 'p-2 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors'">
+                    <Lock v-if="u.status !== false" class="w-5 h-5" />
+                    <Unlock v-else class="w-5 h-5" />
                   </button>
                 </div>
               </td>
@@ -182,7 +186,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { Search, Plus, Edit3, Trash2 } from 'lucide-vue-next';
+import { Search, Plus, Edit3, Lock, Unlock } from 'lucide-vue-next';
 import AdminSidebar from '../components/AdminSidebar.vue';
 import { UserService } from '../services/user.service';
 
@@ -314,14 +318,25 @@ const submitUserForm = async () => {
   }
 };
 
-const handleDeleteUser = async (u) => {
-  if (!confirm(`Cậu có chắc muốn xóa tài khoản "${u.fullName || u.username}" không?`)) return;
+const handleToggleLockUser = async (u) => {
+  const isCurrentlyActive = u.status !== false;
+  const actionLabel = isCurrentlyActive ? 'khóa' : 'mở khóa';
+  if (!confirm(`Cậu có chắc muốn ${actionLabel} tài khoản "${u.fullName || u.username}" không?`)) return;
+
   try {
-    await UserService.deleteUser(u.userId);
+    await UserService.updateUser(u.userId, {
+      fullName: u.fullName,
+      email: u.email,
+      phone: u.phone,
+      address: u.address,
+      role: u.role,
+      status: !isCurrentlyActive,
+      password: ''
+    });
     await fetchUsers();
   } catch (error) {
-    console.error('Lỗi khi xóa người dùng:', error);
-    alert('Không thể xóa tài khoản này (có thể người dùng đã có đơn hàng hoặc token liên kết)!');
+    console.error(`Lỗi khi ${actionLabel} người dùng:`, error);
+    alert(`Không thể ${actionLabel} tài khoản này!`);
   }
 };
 </script>
