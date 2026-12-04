@@ -6,7 +6,7 @@
                 <Truck class="w-6 h-6" />
             </div>
             <div>
-                <h1 class="text-xl font-black tracking-tight text-[#308ce8]">BookO Shipper</h1>
+                <h1 class="text-xl font-black tracking-tight text-[#308ce8]">HAKITAHU Shipper</h1>
                 <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Hệ thống giao hàng</p>
             </div>
         </div>
