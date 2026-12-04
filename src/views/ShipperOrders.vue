@@ -79,6 +79,11 @@
             </button>
           </div>
 
+          <!-- Thông báo lỗi nếu không gọi được API -->
+          <div v-if="errorMessage" class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold">
+            {{ errorMessage }}
+          </div>
+
           <!-- Loading -->
           <div v-if="isLoading" class="bg-white rounded-2xl border border-slate-200 p-16 text-center text-slate-500 font-medium">
             Đang tải danh sách đơn hàng được phân công...
@@ -333,6 +338,7 @@ const orders = ref([]);
 const searchQuery = ref('');
 const statusFilter = ref('ALL');
 const isLoading = ref(true);
+const errorMessage = ref('');
 
 const detailOrder = ref(null);
 const isSubmitting = ref(false);
@@ -348,11 +354,13 @@ const actionModal = reactive({
 
 const fetchDeliveries = async () => {
   isLoading.value = true;
+  errorMessage.value = '';
   try {
     const res = await OrderService.shipperGetMyDeliveries();
     orders.value = Array.isArray(res.data) ? res.data : [];
   } catch (err) {
     console.error('Lỗi tải danh sách giao hàng của Shipper:', err);
+    errorMessage.value = err.response?.data?.message || 'Không thể kết nối đến máy chủ Back-End (port 8081) hoặc phiên đăng nhập đã hết hạn!';
   } finally {
     isLoading.value = false;
   }
