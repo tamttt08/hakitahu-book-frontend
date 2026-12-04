@@ -320,7 +320,7 @@ import { useCart } from '../composables/useCart';
 
 const router = useRouter();
 const route = useRoute();
-const { addToCart, setCheckoutSession } = useCart();
+const { openAddToCartModal, setCheckoutSession } = useCart();
 
 const buyQuantity = ref(1);
 const showBuyNowModal = ref(false);
@@ -386,8 +386,8 @@ const fetchBookDetail = async () => {
   }
 };
 
-const handleAddToCart = async () => {
-  await addToCart(product.value, buyQuantity.value);
+const handleAddToCart = () => {
+  openAddToCartModal(product.value, buyQuantity.value);
 };
 
 // Mở Modal Mua ngay (không thêm vào giỏ hàng)

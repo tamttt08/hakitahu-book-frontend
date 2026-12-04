@@ -130,7 +130,7 @@
 
             <div v-else
               class="absolute bottom-0 left-0 right-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform bg-gradient-to-t from-black/80 to-transparent">
-              <button @click.stop="addToCart(book)"
+              <button @click.stop="openAddToCartModal(book)"
                 class="w-full bg-[#308ce8] text-white py-2 rounded-lg text-xs font-bold hover:bg-blue-600">
                 Thêm vào giỏ
               </button>
@@ -224,7 +224,7 @@ import { applyPromotionsToBooks } from '../utils/promotion';
 import { useCart } from '../composables/useCart';
 
 const router = useRouter();
-const { addToCart } = useCart();
+const { openAddToCartModal } = useCart();
 const books = ref([]);
 const promotions = ref([]);
 const isLoading = ref(true);

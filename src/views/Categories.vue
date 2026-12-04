@@ -167,7 +167,7 @@
                   <p class="text-[11px] text-slate-400 mt-0.5">Kho: {{ book.quantity }}</p>
                 </div>
 
-                <button @click.stop="addToCart(book)" :disabled="book.quantity <= 0"
+                <button @click.stop="openAddToCartModal(book)" :disabled="book.quantity <= 0"
                   class="p-2.5 rounded-xl bg-[#308ce8]/10 text-[#308ce8] hover:bg-[#308ce8] hover:text-white disabled:opacity-40 disabled:pointer-events-none transition-colors shrink-0">
                   <ShoppingCart class="w-5 h-5" />
                 </button>
@@ -192,7 +192,7 @@ import { useCart } from '../composables/useCart';
 
 const route = useRoute();
 const router = useRouter();
-const { addToCart } = useCart();
+const { openAddToCartModal } = useCart();
 
 const books = ref([]);
 const categories = ref([]);
