@@ -24,5 +24,23 @@ export const OrderService = {
   // Lấy danh sách đơn hàng của bản thân
   getMyOrders() {
     return api.get('/orders/my-orders');
+  },
+
+  // Người dùng tự hủy đơn hàng (khi đang Chờ xác nhận)
+  cancelOrder(orderId) {
+    return api.put(`/orders/${orderId}/cancel`);
+  },
+
+  // === DÀNH CHO ADMIN ===
+  adminGetAllOrders() {
+    return api.get('/orders/admin/all');
+  },
+
+  adminGetShippers() {
+    return api.get('/orders/admin/shippers');
+  },
+
+  adminUpdateOrder(orderId, payload) {
+    return api.put(`/orders/admin/${orderId}`, payload);
   }
 };

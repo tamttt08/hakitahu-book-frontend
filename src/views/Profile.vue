@@ -11,22 +11,59 @@
       </ol>
     </nav>
 
-    <div class="mb-10">
-      <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Thông tin cá nhân</h1>
-      <p class="mt-2 text-slate-600">Quản lý và bảo mật thông tin tài khoản của bạn tại HAKITAHU BOOK.</p>
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">
+          {{ activeSection === 'orders' ? 'Lịch sử đơn hàng' : 'Thông tin cá nhân' }}
+        </h1>
+        <p class="mt-2 text-slate-600">
+          {{ activeSection === 'orders' ? 'Theo dõi trạng thái, chi tiết sản phẩm hoặc hủy đơn hàng đang chờ.' : 'Quản lý và bảo mật thông tin tài khoản của bạn tại HAKITAHU BOOK.' }}
+        </p>
+      </div>
+
+      <!-- Chuyển tab Thông tin cá nhân / Lịch sử đơn hàng -->
+      <div class="inline-flex p-1.5 bg-slate-100 rounded-2xl border border-slate-200 self-start sm:self-auto">
+        <button
+          type="button"
+          @click="switchSection('info')"
+          :class="[
+            'px-4 py-2 rounded-xl text-sm font-bold transition-all inline-flex items-center gap-2',
+            activeSection === 'info' ? 'bg-white text-[#308ce8] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          ]"
+        >
+          <User class="w-4 h-4" />
+          <span>Hồ sơ</span>
+        </button>
+        <button
+          type="button"
+          @click="switchSection('orders')"
+          :class="[
+            'px-4 py-2 rounded-xl text-sm font-bold transition-all inline-flex items-center gap-2',
+            activeSection === 'orders' ? 'bg-white text-[#308ce8] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          ]"
+        >
+          <Package class="w-4 h-4" />
+          <span>Đơn hàng của tôi</span>
+        </button>
+      </div>
     </div>
 
     <!-- Thông báo lưu thành công -->
     <div
-      v-if="successBanner"
+      v-if="successBanner && activeSection === 'info'"
       class="mb-6 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-semibold flex items-center justify-between"
     >
       <span>{{ successBanner }}</span>
       <button @click="successBanner = ''" class="text-emerald-600 hover:text-emerald-800 font-bold">&times;</button>
     </div>
 
-    <!-- Profile Card -->
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+    <!-- Tab 2: Lịch sử đơn hàng -->
+    <div v-if="activeSection === 'orders'">
+      <OrderHistoryList />
+    </div>
+
+    <!-- Tab 1: Profile Card -->
+    <div v-else class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="p-6 sm:p-8">
         <div class="space-y-8">
           <!-- Username Row -->
@@ -275,15 +312,31 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, reactive, onMounted, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
-import { ChevronRight, User, IdCard, Lock, Mail, Phone, MapPin, LogOut, XCircle, ShieldCheck, Truck, Headphones } from 'lucide-vue-next';
+import { ChevronRight, User, IdCard, Lock, Mail, Phone, MapPin, LogOut, XCircle, ShieldCheck, Truck, Headphones, Package } from 'lucide-vue-next';
 import { AuthService } from '../services/auth.service';
 import { ProfileService } from '../services/profile.service';
 import AddressMapModal from '../components/AddressMapModal.vue';
+import OrderHistoryList from '../components/OrderHistoryList.vue';
 
 const router = useRouter();
+const route = useRoute();
+const activeSection = ref(route.query.tab === 'orders' ? 'orders' : 'info');
+
+const switchSection = (section) => {
+  activeSection.value = section;
+  router.replace({ query: section === 'orders' ? { tab: 'orders' } : {} });
+};
+
+watch(
+  () => route.query.tab,
+  (tab) => {
+    activeSection.value = tab === 'orders' ? 'orders' : 'info';
+  }
+);
+
 const showChangePasswordForm = ref(false);
 const showAddressMapModal = ref(false);
 const isUpdatingProfile = ref(false);
