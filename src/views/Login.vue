@@ -59,13 +59,16 @@
 
 <script setup>
 import { reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { Eye, EyeOff } from 'lucide-vue-next'; // Import icon con mắt
 import { AuthService } from '../services/auth.service';
+import { useCart } from '../composables/useCart';
 
 const router = useRouter();
+const route = useRoute();
+const { fetchCart } = useCart();
 const formData = reactive({ username: '', password: '' });
-const error = ref('');
+const error = ref(route.query.error === 'locked' ? 'Tài khoản của bạn đã bị khóa bởi quản trị viên!' : '');
 const showPassword = ref(false); // Biến kiểm soát ẩn/hiện mật khẩu
 
 const handleSubmit = async () => {
@@ -79,17 +82,23 @@ const handleSubmit = async () => {
         localStorage.setItem('token', token);
         localStorage.setItem('user', JSON.stringify(user));
 
+        // Đồng bộ giỏ hàng ngay khi đăng nhập thành công
+        await fetchCart();
+
         // Kiểm tra Role để phân luồng trang web
         // Đưa về chữ thường (toLowerCase) để so sánh không bị lỗi hoa/thường
         const userRole = (user.role || 'user').toLowerCase(); 
 
         // Sử dụng router.push thay vì window.location.href để chuyển trang mượt mà
+        const redirectTarget = route.query.redirect;
         if (userRole === 'admin' || userRole === 'role_admin') {
             router.push('/admin/categories'); 
         } else if (userRole === 'shipper' || userRole === 'role_shipper') {
-            router.push('/shipper'); // Tùy chỉnh đường dẫn này theo route của cậu
+            router.push('/shipper');
+        } else if (redirectTarget && typeof redirectTarget === 'string' && redirectTarget.startsWith('/')) {
+            router.push(redirectTarget);
         } else {
-            router.push('/'); // Khách hàng bình thường về Trang chủ HAKITAHU BOOK
+            router.push('/');
         }
         
     } catch (err) {

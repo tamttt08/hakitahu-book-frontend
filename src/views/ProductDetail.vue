@@ -12,18 +12,28 @@
       <div class="flex flex-col md:flex-row p-6 lg:p-10 gap-10 lg:gap-16">
         <!-- Book Image -->
         <div class="w-full md:w-1/3 flex-shrink-0">
-          <div class="aspect-[3/4] bg-gray-50 rounded-xl overflow-hidden border border-gray-100 shadow-lg group">
+          <div class="relative aspect-[3/4] bg-gray-50 rounded-xl overflow-hidden border border-gray-100 shadow-lg group">
             <img :src="product.image" :alt="product.title"
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               referrerpolicy="no-referrer" />
+            <div v-if="product.hasDiscount"
+              class="absolute top-3 right-3 bg-rose-600 text-white text-xs font-black px-3 py-1.5 rounded-lg shadow-md">
+              -{{ product.discountPercent }}%
+            </div>
           </div>
         </div>
+
         <!-- Book Info -->
         <div class="flex-1 flex flex-col">
           <div class="mb-4">
-            <span
-              class="inline-block px-3 py-1 bg-blue-50 text-[#308ce8] text-xs font-bold rounded-full uppercase tracking-wider mb-2">Best
-              Seller</span>
+            <span v-if="product.promotionName"
+              class="inline-block px-3 py-1 bg-rose-50 text-rose-600 text-xs font-bold rounded-full uppercase tracking-wider mb-2">
+              🔥 {{ product.promotionName }}
+            </span>
+            <span v-else
+              class="inline-block px-3 py-1 bg-blue-50 text-[#308ce8] text-xs font-bold rounded-full uppercase tracking-wider mb-2">
+              Best Seller
+            </span>
             <h1 class="text-3xl lg:text-4xl font-extrabold text-gray-900 mb-2 leading-tight">{{ product.title }}</h1>
             <p class="text-lg text-gray-600">Tác giả: <span
                 class="font-semibold text-[#308ce8] hover:underline cursor-pointer">{{ product.author }}</span></p>
@@ -33,30 +43,76 @@
             <div class="flex text-yellow-400">
               <Star v-for="i in 5" :key="i" :class="['h-5 w-5', i <= 4 ? 'fill-yellow-400' : 'text-gray-300']" />
             </div>
-            <span class="text-sm text-gray-500">(120 đánh giá) | 2,5k đã bán</span>
+            <span class="text-sm text-gray-500">(120 đánh giá) | Đã bán chạy</span>
           </div>
 
-          <div class="mb-8">
-            <span class="text-4xl font-bold text-[#308ce8]">{{ formatPrice(product.price) }}</span>
-            <span v-if="product.oldPrice" class="ml-3 text-lg text-gray-400 line-through">{{
-              formatPrice(product.oldPrice) }}</span>
+          <div class="mb-6 flex items-baseline gap-3">
+            <span class="text-4xl font-bold" :class="product.hasDiscount ? 'text-rose-600' : 'text-[#308ce8]'">
+              {{ formatPrice(displayPrice) }}
+            </span>
+            <span v-if="product.hasDiscount" class="text-lg text-gray-400 line-through">
+              {{ formatPrice(product.originalPrice) }}
+            </span>
+            <span v-else-if="product.oldPrice" class="text-lg text-gray-400 line-through">
+              {{ formatPrice(product.oldPrice) }}
+            </span>
           </div>
 
           <div class="mb-8 text-gray-600 leading-relaxed border-t border-gray-100 pt-6">
-            Được mệnh danh là cuốn sách thay đổi cuộc đời của hàng triệu người, "{{ product.title }}" không chỉ là nghệ
-            thuật thu phục lòng người mà còn là những bài học sâu sắc về cuộc sống và cách đối nhân xử thế.
+            {{ product.description || `Được mệnh danh là cuốn sách nổi tiếng được nhiều độc giả yêu thích, "${product.title}" mang đến những giá trị sâu sắc và trải nghiệm đọc tuyệt vời.` }}
           </div>
 
-          <div class="flex flex-col sm:flex-row gap-4 mt-auto">
-            <button @click="addToCart"
-              class="flex-1 px-8 py-4 border-2 border-[#308ce8] text-[#308ce8] font-bold rounded-xl hover:bg-[#308ce8]/5 transition-colors flex items-center justify-center gap-2">
-              <ShoppingCart class="h-5 w-5" />
-              Thêm vào giỏ hàng
-            </button>
-            <button @click="router.push('/checkout')"
-              class="flex-1 px-8 py-4 bg-[#308ce8] text-white font-bold rounded-xl hover:bg-blue-700 shadow-lg shadow-[#308ce8]/20 transition-all">
-              Mua ngay
-            </button>
+          <!-- Chọn số lượng & Nút hành động -->
+          <div class="space-y-4 mt-auto pt-6 border-t border-gray-100">
+            <div class="flex items-center gap-4">
+              <span class="text-sm font-bold text-gray-700">Số lượng:</span>
+              <div class="flex items-center border border-gray-200 rounded-xl overflow-hidden h-10 bg-white">
+                <button
+                  type="button"
+                  @click="decreaseQty"
+                  class="w-10 h-full flex items-center justify-center hover:bg-gray-100 text-gray-600 font-bold transition-colors"
+                >
+                  -
+                </button>
+                <input
+                  type="text"
+                  :value="buyQuantity"
+                  readonly
+                  class="w-12 text-center text-sm font-bold bg-transparent outline-none"
+                />
+                <button
+                  type="button"
+                  @click="increaseQty"
+                  class="w-10 h-full flex items-center justify-center hover:bg-gray-100 text-[#308ce8] font-bold transition-colors"
+                >
+                  +
+                </button>
+              </div>
+              <span v-if="product.quantity !== undefined" class="text-xs text-gray-500">
+                ({{ product.quantity }} cuốn có sẵn)
+              </span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+              <button
+                type="button"
+                @click="handleAddToCart"
+                :disabled="product.quantity <= 0"
+                class="flex-1 px-8 py-4 border-2 border-[#308ce8] text-[#308ce8] font-bold rounded-xl hover:bg-[#308ce8]/5 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <ShoppingCart class="h-5 w-5" />
+                {{ product.quantity <= 0 ? 'Tạm hết hàng' : 'Thêm vào giỏ hàng' }}
+              </button>
+              <button
+                type="button"
+                @click="openBuyNowModal"
+                :disabled="product.quantity <= 0"
+                class="flex-1 px-8 py-4 bg-[#308ce8] text-white font-bold rounded-xl hover:bg-blue-700 shadow-lg shadow-[#308ce8]/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                <Zap class="h-5 w-5" />
+                Mua ngay
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -69,11 +125,11 @@
         <section class="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-gray-100">
           <h2 class="text-xl font-bold text-gray-900 border-b pb-4 mb-6">Mô tả sản phẩm</h2>
           <article class="prose prose-blue max-w-none text-gray-600 space-y-4">
-            <p>"{{ product.title }}" là cuốn sách nổi tiếng nhất, có tầm ảnh hưởng nhất mọi thời đại. Tác phẩm đã được
-              dịch sang hầu hết các ngôn ngữ phổ biến trên thế giới và có mặt ở hàng trăm quốc gia.</p>
-            <p>Cuốn sách đưa ra các lời khuyên về cách cư xử, ứng xử và giao tiếp với mọi người để đạt được thành công
-              trong cuộc sống. Các nguyên tắc trong sách rất đơn giản nhưng mang lại hiệu quả to lớn nếu được áp dụng
-              chân thành.</p>
+            <p v-if="product.description">{{ product.description }}</p>
+            <template v-else>
+              <p>"{{ product.title }}" là một trong những tựa sách được yêu thích hàng đầu tại HAKITAHU BOOK.</p>
+              <p>Tác phẩm mang lại nhiều góc nhìn mới mẻ, truyền cảm hứng và kiến thức thiết thực cho người đọc ở nhiều lứa tuổi.</p>
+            </template>
           </article>
         </section>
 
@@ -147,20 +203,231 @@
         </div>
       </aside>
     </div>
+
+    <!-- Modal Mua ngay: Chọn số lượng & Chuyển thẳng sang Thanh toán (Không thêm vào giỏ) -->
+    <div
+      v-if="showBuyNowModal"
+      class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+    >
+      <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-fadeIn">
+        <!-- Header -->
+        <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#308ce8]/10 text-[#308ce8] flex items-center justify-center">
+              <Zap class="w-5 h-5" />
+            </div>
+            <div>
+              <h3 class="text-base font-black text-slate-900">Mua ngay sản phẩm</h3>
+              <p class="text-xs text-slate-500">Thanh toán trực tiếp không qua giỏ hàng</p>
+            </div>
+          </div>
+          <button @click="showBuyNowModal = false" class="p-1.5 hover:bg-slate-200 rounded-full transition-colors">
+            <XCircle class="w-6 h-6 text-slate-400" />
+          </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6 space-y-5">
+          <!-- Sản phẩm -->
+          <div class="flex gap-4 items-center bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <img
+              :src="product.image"
+              :alt="product.title"
+              class="w-16 h-24 object-cover rounded-xl shadow-sm border border-slate-200 shrink-0"
+              referrerpolicy="no-referrer"
+            />
+            <div class="min-w-0 flex-1">
+              <h4 class="font-bold text-slate-900 text-sm line-clamp-2">{{ product.title }}</h4>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">{{ product.author }}</p>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="font-black text-[#308ce8] text-base">{{ formatPrice(displayPrice) }}</span>
+                <span v-if="product.hasDiscount" class="text-xs text-slate-400 line-through">
+                  {{ formatPrice(product.originalPrice) }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chọn số lượng mua ngay -->
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-slate-800">Số lượng muốn mua</p>
+              <p class="text-xs text-slate-400">Kho còn {{ product.quantity ?? 0 }} cuốn</p>
+            </div>
+            <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden h-10 bg-white shadow-sm">
+              <button
+                type="button"
+                @click="decreaseBuyNowQty"
+                class="w-10 h-full flex items-center justify-center hover:bg-slate-100 text-slate-600 font-bold"
+              >
+                -
+              </button>
+              <input
+                type="text"
+                :value="buyNowQty"
+                readonly
+                class="w-12 text-center text-sm font-bold bg-transparent outline-none text-slate-900"
+              />
+              <button
+                type="button"
+                @click="increaseBuyNowQty"
+                class="w-10 h-full flex items-center justify-center hover:bg-slate-100 text-[#308ce8] font-bold"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Tạm tính -->
+          <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-center justify-between">
+            <span class="text-sm font-semibold text-slate-700">Tạm tính đơn hàng:</span>
+            <span class="text-xl font-black text-[#308ce8]">{{ formatPrice(displayPrice * buyNowQty) }}</span>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-6 pb-6 flex gap-3">
+          <button
+            type="button"
+            @click="showBuyNowModal = false"
+            class="flex-1 h-12 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl transition-colors"
+          >
+            Hủy
+          </button>
+          <button
+            type="button"
+            @click="confirmBuyNow"
+            class="flex-[2] h-12 bg-[#308ce8] hover:bg-blue-600 text-white font-extrabold text-sm rounded-xl shadow-lg shadow-[#308ce8]/25 transition-all flex items-center justify-center gap-2"
+          >
+            <span>Tiến hành thanh toán</span>
+            <ArrowRight class="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { ArrowLeft, Star, ShoppingCart, Award, Truck, RefreshCw } from 'lucide-vue-next';
-import { BEST_SELLERS, formatPrice } from '../data/mockData';
+import { ref, computed, onMounted, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import { ArrowLeft, ArrowRight, Star, ShoppingCart, Award, Truck, RefreshCw, Zap, XCircle } from 'lucide-vue-next';
+import { BEST_SELLERS } from '../data/mockData';
+import { BookService } from '../services/book.service';
+import { PromotionService } from '../services/promotion.service';
+import { applyPromotionsToBooks } from '../utils/promotion';
+import { useCart } from '../composables/useCart';
 
 const router = useRouter();
-// Mock dữ liệu tạm 1 cuốn sách để render giao diện
-const product = ref(BEST_SELLERS[3]);
+const route = useRoute();
+const { openAddToCartModal, setCheckoutSession } = useCart();
 
-const addToCart = () => {
-  alert(`Đã thêm "${product.value.title}" vào giỏ hàng!`);
+const buyQuantity = ref(1);
+const showBuyNowModal = ref(false);
+const buyNowQty = ref(1);
+const product = ref({ ...BEST_SELLERS[3] });
+
+const displayPrice = computed(() => {
+  return product.value.hasDiscount
+    ? (product.value.salePrice ?? product.value.price)
+    : (product.value.price ?? 0);
+});
+
+const formatPrice = (price) => {
+  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price || 0);
 };
+
+const increaseQty = () => {
+  const max = product.value.quantity ?? 999;
+  if (buyQuantity.value < max) {
+    buyQuantity.value++;
+  }
+};
+
+const decreaseQty = () => {
+  if (buyQuantity.value > 1) {
+    buyQuantity.value--;
+  }
+};
+
+const increaseBuyNowQty = () => {
+  const max = product.value.quantity ?? 999;
+  if (buyNowQty.value < max) {
+    buyNowQty.value++;
+  }
+};
+
+const decreaseBuyNowQty = () => {
+  if (buyNowQty.value > 1) {
+    buyNowQty.value--;
+  }
+};
+
+const fetchBookDetail = async () => {
+  const bookId = route.query.id;
+  if (!bookId) return;
+
+  try {
+    const [bookRes, promoRes] = await Promise.all([
+      BookService.getBookById(bookId),
+      PromotionService.getActivePromotions().catch(() => ({ data: [] }))
+    ]);
+    if (bookRes.data) {
+      const promos = Array.isArray(promoRes.data) ? promoRes.data : [];
+      const [enriched] = applyPromotionsToBooks([bookRes.data], promos);
+      product.value = {
+        ...enriched,
+        id: enriched.bookId
+      };
+      buyQuantity.value = 1;
+    }
+  } catch (err) {
+    console.error('Lỗi tải chi tiết sách:', err);
+  }
+};
+
+const handleAddToCart = () => {
+  openAddToCartModal(product.value, buyQuantity.value);
+};
+
+// Mở Modal Mua ngay (không thêm vào giỏ hàng)
+const openBuyNowModal = () => {
+  if ((product.value.quantity ?? 0) <= 0) return;
+  buyNowQty.value = buyQuantity.value;
+  showBuyNowModal.value = true;
+};
+
+// Xác nhận Mua ngay -> chuyển thẳng sang /checkout chỉ với sản phẩm và số lượng vừa chọn
+const confirmBuyNow = () => {
+  const buyNowItem = {
+    cartItemId: null,
+    bookId: product.value.bookId ?? product.value.id,
+    bookTitle: product.value.title,
+    bookAuthor: product.value.author,
+    bookImage: product.value.image,
+    price: displayPrice.value,
+    quantity: buyNowQty.value,
+    stockQuantity: product.value.quantity ?? 999
+  };
+
+  setCheckoutSession([buyNowItem], false);
+  showBuyNowModal.value = false;
+
+  const token = localStorage.getItem('token');
+  if (!token) {
+    alert('Vui lòng đăng nhập để tiến hành thanh toán!');
+    router.push({ path: '/login', query: { redirect: '/checkout' } });
+  } else {
+    router.push('/checkout');
+  }
+};
+
+onMounted(fetchBookDetail);
+
+watch(
+  () => route.query.id,
+  () => {
+    fetchBookDetail();
+  }
+);
 </script>
