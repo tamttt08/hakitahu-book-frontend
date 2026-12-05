@@ -153,13 +153,23 @@
                     </td>
 
                     <td class="px-4 py-4 text-right">
-                      <button
-                        @click="openOrderDetailModal(order)"
-                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#ec5b13]/10 text-[#ec5b13] hover:bg-[#ec5b13] hover:text-white font-bold text-xs transition-colors"
-                      >
-                        <span>Xem & Xử lý</span>
-                        <ChevronRight class="w-3.5 h-3.5" />
-                      </button>
+                      <div class="inline-flex items-center justify-end gap-2">
+                        <button
+                          @click="openInvoiceModal(order)"
+                          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold text-xs transition-colors"
+                          title="In hóa đơn"
+                        >
+                          <Printer class="w-3.5 h-3.5" />
+                          <span>In hóa đơn</span>
+                        </button>
+                        <button
+                          @click="openOrderDetailModal(order)"
+                          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#ec5b13]/10 text-[#ec5b13] hover:bg-[#ec5b13] hover:text-white font-bold text-xs transition-colors"
+                        >
+                          <span>Xem & Xử lý</span>
+                          <ChevronRight class="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -192,9 +202,18 @@
                 <p class="text-xs text-slate-500">Đặt lúc {{ formatDateTime(selectedOrder.orderDate) }} • Tài khoản: {{ selectedOrder.customerUsername || 'Khách' }}</p>
               </div>
             </div>
-            <button @click="closeDetailModal" class="p-1.5 hover:bg-slate-200 rounded-full transition-colors">
-              <XCircle class="w-6 h-6 text-slate-400" />
-            </button>
+            <div class="flex items-center gap-2">
+              <button
+                @click="openInvoiceModal(selectedOrder)"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs shadow-sm transition-colors"
+              >
+                <Printer class="w-4 h-4 text-[#ec5b13]" />
+                <span>In hóa đơn</span>
+              </button>
+              <button @click="closeDetailModal" class="p-1.5 hover:bg-slate-200 rounded-full transition-colors">
+                <XCircle class="w-6 h-6 text-slate-400" />
+              </button>
+            </div>
           </div>
 
           <!-- Modal Body -->
@@ -383,6 +402,8 @@
           </div>
         </div>
       </div>
+      <!-- Modal Xem trước & In hóa đơn -->
+      <InvoicePrintModal :order="invoiceOrder" @close="invoiceOrder = null" />
     </main>
   </div>
 </template>
@@ -391,9 +412,10 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import {
-  Search, ChevronRight, RefreshCw, Truck, MapPin, CreditCard, XCircle, PackageOpen
+  Search, ChevronRight, RefreshCw, Truck, MapPin, CreditCard, XCircle, PackageOpen, Printer
 } from 'lucide-vue-next';
 import AdminSidebar from '../components/AdminSidebar.vue';
+import InvoicePrintModal from '../components/InvoicePrintModal.vue';
 import { OrderService } from '../services/order.service';
 
 const router = useRouter();
@@ -414,9 +436,14 @@ const activeTab = ref('ALL');
 const isLoading = ref(true);
 
 const selectedOrder = ref(null);
+const invoiceOrder = ref(null);
 const selectedShipperId = ref(null);
 const isUpdatingOrder = ref(false);
 const modalFeedback = ref({ type: '', text: '' });
+
+const openInvoiceModal = (order) => {
+  invoiceOrder.value = order;
+};
 
 const fetchOrdersData = async () => {
   isLoading.value = true;
