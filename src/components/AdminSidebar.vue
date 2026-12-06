@@ -48,6 +48,11 @@
                 :class="route.path === '/admin/stock-receipts' ? '' : 'text-slate-600 hover:bg-slate-100 font-semibold'">
                 <PackagePlus class="w-5 h-5" /> Nhập kho
             </router-link>
+            <router-link to="/admin/statistics" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all"
+                active-class="bg-[#ec5b13]/10 text-[#ec5b13] border border-[#ec5b13]/20 font-bold"
+                :class="route.path === '/admin/statistics' ? '' : 'text-slate-600 hover:bg-slate-100 font-semibold'">
+                <BarChart3 class="w-5 h-5" /> Thống kê
+            </router-link>
 
             <div class="pt-4 pb-2">
                 <p class="px-4 text-[10px] uppercase tracking-widest text-slate-400 font-bold">Cài đặt</p>
@@ -80,7 +85,7 @@
 
 <script setup>
 import { useRoute, useRouter } from 'vue-router';
-import { BookOpen, Book, LayoutGrid, ShoppingCart, Users, Ticket, MessageSquare, PackagePlus, Settings, LogOut } from 'lucide-vue-next';
+import { BookOpen, Book, LayoutGrid, ShoppingCart, Users, Ticket, MessageSquare, PackagePlus, BarChart3, Settings, LogOut } from 'lucide-vue-next';
 import { AuthService } from '../services/auth.service';
 
 const route = useRoute();
