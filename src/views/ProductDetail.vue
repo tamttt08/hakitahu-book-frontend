@@ -41,9 +41,15 @@
 
           <div class="flex items-center gap-4 mb-6">
             <div class="flex text-yellow-400">
-              <Star v-for="i in 5" :key="i" :class="['h-5 w-5', i <= 4 ? 'fill-yellow-400' : 'text-gray-300']" />
+              <Star
+                v-for="i in 5"
+                :key="i"
+                :class="['h-5 w-5', reviews.length > 0 && i <= Math.round(Number(averageRating)) ? 'fill-yellow-400' : 'text-gray-300']"
+              />
             </div>
-            <span class="text-sm text-gray-500">(120 đánh giá) | Đã bán chạy</span>
+            <span class="text-sm text-gray-500">
+              {{ reviews.length > 0 ? `${averageRating} / 5 (${reviews.length} đánh giá)` : 'Chưa có đánh giá' }}
+            </span>
           </div>
 
           <div class="mb-6 flex items-baseline gap-3">
@@ -132,32 +138,6 @@
             </template>
           </article>
         </section>
-
-        <!-- Reviews -->
-        <section class="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-gray-100">
-          <div class="flex justify-between items-center mb-8 border-b pb-4">
-            <h2 class="text-xl font-bold text-gray-900">Đánh giá từ khách hàng</h2>
-            <button class="text-[#308ce8] font-semibold hover:underline text-sm">Viết đánh giá</button>
-          </div>
-          <div class="space-y-8">
-            <div class="flex gap-4 border-b border-gray-50 pb-8">
-              <div
-                class="w-12 h-12 rounded-full bg-gray-100 flex-shrink-0 flex items-center justify-center text-gray-400 font-bold">
-                T</div>
-              <div class="flex-1">
-                <div class="flex items-center justify-between mb-1">
-                  <h4 class="font-bold text-gray-900">Trần Thị B</h4>
-                  <span class="text-xs text-gray-400">2 ngày trước</span>
-                </div>
-                <div class="flex text-yellow-400 mb-2">
-                  <Star v-for="i in 5" :key="i" class="h-4 w-4 fill-yellow-400" />
-                </div>
-                <p class="text-sm text-gray-600">Sách rất hay, giao hàng nhanh, đóng gói cẩn thận. Nội dung thì không
-                  cần bàn cãi vì quá nổi tiếng rồi.</p>
-              </div>
-            </div>
-          </div>
-        </section>
       </div>
 
       <!-- Right Sidebar Info -->
@@ -186,20 +166,6 @@
               </div>
             </li>
           </ul>
-        </div>
-
-        <div class="bg-[#308ce8]/5 rounded-2xl p-6 border border-[#308ce8]/10">
-          <h3 class="font-bold text-gray-900 mb-2">Thông tin chi tiết</h3>
-          <div class="space-y-3 text-sm">
-            <div class="flex justify-between"><span class="text-gray-500">Nhà xuất bản</span><span
-                class="font-medium">NXB Tổng hợp</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">Kích thước</span><span
-                class="font-medium">14.5 x 20.5 cm</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">Số trang</span><span
-                class="font-medium">320</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">Loại bìa</span><span class="font-medium">Bìa
-                mềm</span></div>
-          </div>
         </div>
       </aside>
     </div>
@@ -305,6 +271,50 @@
         </div>
       </div>
     </div>
+
+    <!-- Đánh giá của khách hàng -->
+    <div v-if="product" class="mt-10 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <h3 class="text-xl font-black text-slate-900">Đánh giá từ khách hàng</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Chỉ khách hàng đã mua và xác nhận nhận hàng mới có thể đánh giá.</p>
+        </div>
+        <div class="flex items-center gap-2 bg-amber-50 px-4 py-2 rounded-2xl border border-amber-200">
+          <Star class="w-5 h-5 fill-amber-400 text-amber-400" />
+          <span class="text-lg font-black text-slate-900">{{ averageRating }}</span>
+          <span class="text-xs text-slate-500">/ 5 ({{ reviews.length }} đánh giá)</span>
+        </div>
+      </div>
+
+      <div v-if="reviews.length === 0" class="text-center py-8 text-sm text-slate-400">
+        Chưa có đánh giá nào cho cuốn sách này.
+      </div>
+
+      <div v-else class="divide-y divide-slate-100">
+        <div v-for="rev in reviews" :key="rev.reviewId" class="py-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full bg-[#308ce8]/10 text-[#308ce8] flex items-center justify-center font-bold text-xs">
+                {{ (rev.fullName || 'K').charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">{{ rev.fullName || rev.username }}</p>
+                <div class="flex items-center gap-0.5">
+                  <Star
+                    v-for="s in 5"
+                    :key="s"
+                    class="w-3.5 h-3.5"
+                    :class="s <= rev.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-200'"
+                  />
+                </div>
+              </div>
+            </div>
+            <span class="text-xs text-slate-400">{{ formatReviewDate(rev.createdAt) }}</span>
+          </div>
+          <p v-if="rev.comment" class="text-sm text-slate-700 pl-10">{{ rev.comment }}</p>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -315,6 +325,7 @@ import { ArrowLeft, ArrowRight, Star, ShoppingCart, Award, Truck, RefreshCw, Zap
 import { BEST_SELLERS } from '../data/mockData';
 import { BookService } from '../services/book.service';
 import { PromotionService } from '../services/promotion.service';
+import { ReviewService } from '../services/review.service';
 import { applyPromotionsToBooks } from '../utils/promotion';
 import { useCart } from '../composables/useCart';
 
@@ -323,6 +334,29 @@ const route = useRoute();
 const { openAddToCartModal, setCheckoutSession } = useCart();
 
 const buyQuantity = ref(1);
+const reviews = ref([]);
+
+const averageRating = computed(() => {
+  if (reviews.value.length === 0) return '5.0';
+  const sum = reviews.value.reduce((acc, r) => acc + (Number(r.rating) || 0), 0);
+  return (sum / reviews.value.length).toFixed(1);
+});
+
+const formatReviewDate = (dt) => {
+  if (!dt) return '';
+  return new Date(dt).toLocaleDateString('vi-VN');
+};
+
+const fetchBookReviews = async () => {
+  const id = route.query.id;
+  if (!id) return;
+  try {
+    const res = await ReviewService.getReviewsByBook(id);
+    reviews.value = Array.isArray(res.data) ? res.data : [];
+  } catch {
+    reviews.value = [];
+  }
+};
 const showBuyNowModal = ref(false);
 const buyNowQty = ref(1);
 const product = ref({ ...BEST_SELLERS[3] });
@@ -422,12 +456,16 @@ const confirmBuyNow = () => {
   }
 };
 
-onMounted(fetchBookDetail);
+onMounted(() => {
+  fetchBookDetail();
+  fetchBookReviews();
+});
 
 watch(
   () => route.query.id,
   () => {
     fetchBookDetail();
+    fetchBookReviews();
   }
 );
 </script>

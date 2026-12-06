@@ -31,6 +31,16 @@ export const OrderService = {
     return api.put(`/orders/${orderId}/cancel`);
   },
 
+  // Người dùng xác nhận đã nhận được hàng (DELIVERED -> COMPLETED)
+  confirmReceived(orderId) {
+    return api.put(`/orders/${orderId}/confirm-received`);
+  },
+
+  // Người dùng yêu cầu trả hàng / hoàn tiền (DELIVERED -> RETURN_REQUESTED)
+  requestReturn(orderId, reason) {
+    return api.put(`/orders/${orderId}/return-request`, { reason });
+  },
+
   // === DÀNH CHO ADMIN ===
   adminGetAllOrders() {
     return api.get('/orders/admin/all');
