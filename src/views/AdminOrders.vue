@@ -360,6 +360,26 @@
                 </button>
 
                 <button
+                  v-if="selectedOrder.status === 'RETURN_REQUESTED'"
+                  type="button"
+                  @click="handleUpdateOrder('RETURNED')"
+                  :disabled="isUpdatingOrder"
+                  class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl transition-colors disabled:opacity-50"
+                >
+                  ↩ Duyệt Trả hàng & Hoàn tiền
+                </button>
+
+                <button
+                  v-if="selectedOrder.status === 'RETURN_REQUESTED'"
+                  type="button"
+                  @click="handleUpdateOrder('COMPLETED')"
+                  :disabled="isUpdatingOrder"
+                  class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors disabled:opacity-50"
+                >
+                  ✓ Từ chối trả hàng (Hoàn thành)
+                </button>
+
+                <button
                   v-if="selectedOrder.status === 'SHIPPING'"
                   type="button"
                   @click="handleUpdateOrder('COMPLETED')"
@@ -425,6 +445,9 @@ const STATUS_TABS = [
   { value: 'PENDING', label: 'Chờ xác nhận' },
   { value: 'CONFIRMED', label: 'Đã xác nhận' },
   { value: 'SHIPPING', label: 'Đang giao' },
+  { value: 'DELIVERED', label: 'Đã giao' },
+  { value: 'RETURN_REQUESTED', label: 'Yêu cầu trả hàng' },
+  { value: 'RETURNED', label: 'Đã trả hàng' },
   { value: 'COMPLETED', label: 'Hoàn thành' },
   { value: 'CANCELED', label: 'Đã hủy' }
 ];
@@ -508,6 +531,9 @@ const formatOrderStatus = (status) => {
   if (s === 'PENDING') return 'Chờ xác nhận';
   if (s === 'CONFIRMED') return 'Đã xác nhận';
   if (s === 'SHIPPING') return 'Đang giao';
+  if (s === 'DELIVERED') return 'Đã giao';
+  if (s === 'RETURN_REQUESTED') return 'Yêu cầu trả hàng';
+  if (s === 'RETURNED') return 'Đã trả hàng';
   if (s === 'COMPLETED') return 'Hoàn thành';
   if (s === 'CANCELED') return 'Đã hủy';
   return status || '-';
@@ -516,6 +542,9 @@ const formatOrderStatus = (status) => {
 const getStatusBadgeClass = (status) => {
   const s = (status || '').toUpperCase();
   if (s === 'COMPLETED') return 'bg-emerald-50 text-emerald-700';
+  if (s === 'DELIVERED') return 'bg-teal-50 text-teal-700';
+  if (s === 'RETURN_REQUESTED') return 'bg-orange-50 text-orange-700';
+  if (s === 'RETURNED') return 'bg-purple-50 text-purple-700';
   if (s === 'SHIPPING') return 'bg-blue-50 text-blue-700';
   if (s === 'CONFIRMED') return 'bg-indigo-50 text-indigo-700';
   if (s === 'CANCELED') return 'bg-rose-50 text-rose-700';
@@ -540,7 +569,7 @@ const getPaymentBadgeClass = (status) => {
 
 const isTerminalStatus = (status) => {
   const s = (status || '').toUpperCase();
-  return s === 'COMPLETED' || s === 'CANCELED';
+  return s === 'COMPLETED' || s === 'CANCELED' || s === 'RETURNED';
 };
 
 const openOrderDetailModal = (order) => {

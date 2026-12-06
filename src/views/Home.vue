@@ -205,7 +205,9 @@
 
             <div class="mt-2 flex items-center gap-1">
               <Star class="w-3 h-3 text-yellow-400 fill-yellow-400" />
-              <span class="text-[10px] text-slate-500">5.0 | Kho: {{ book.quantity }}</span>
+              <span class="text-[10px] text-slate-500">
+                {{ book.reviewCount > 0 ? `${Number(book.averageRating).toFixed(1)} (${book.reviewCount})` : 'Chưa có đánh giá' }} | Kho: {{ book.quantity }}
+              </span>
             </div>
           </div>
         </div>

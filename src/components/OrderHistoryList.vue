@@ -121,7 +121,7 @@
               </p>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button
                 v-if="order.status === 'PENDING'"
                 type="button"
@@ -130,6 +130,24 @@
                 class="px-3.5 py-2 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors disabled:opacity-50"
               >
                 {{ cancelingId === order.orderId ? 'Đang hủy...' : 'Hủy đơn' }}
+              </button>
+              <button
+                v-if="order.status === 'DELIVERED'"
+                type="button"
+                @click="openReturnModal(order)"
+                :disabled="actionOrderId === order.orderId"
+                class="px-3.5 py-2 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-colors disabled:opacity-50"
+              >
+                Trả hàng / Hoàn tiền
+              </button>
+              <button
+                v-if="order.status === 'DELIVERED'"
+                type="button"
+                @click="handleConfirmReceived(order)"
+                :disabled="actionOrderId === order.orderId"
+                class="px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors disabled:opacity-50"
+              >
+                {{ actionOrderId === order.orderId ? 'Đang xử lý...' : 'Đã nhận được hàng' }}
               </button>
               <button
                 type="button"
@@ -239,9 +257,31 @@
                   <p class="font-bold text-slate-900 line-clamp-1">{{ item.bookTitle }}</p>
                   <p class="text-xs text-slate-500 mt-0.5">{{ formatPrice(item.price) }} × {{ item.quantity }}</p>
                 </div>
-                <p class="font-bold text-slate-900 whitespace-nowrap">
-                  {{ formatPrice(Number(item.price) * Number(item.quantity)) }}
-                </p>
+                <div class="flex flex-col items-end gap-1.5 shrink-0">
+                  <p class="font-bold text-slate-900 whitespace-nowrap">
+                    {{ formatPrice(Number(item.price) * Number(item.quantity)) }}
+                  </p>
+                  <template v-if="selectedOrder.status === 'COMPLETED'">
+                    <button
+                      v-if="myReviewsMap[item.orderDetailId]"
+                      type="button"
+                      @click="openReviewModal(item)"
+                      class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-200 transition-colors"
+                    >
+                      <Star class="w-3 h-3 fill-amber-400 text-amber-400" />
+                      <span>{{ myReviewsMap[item.orderDetailId].rating }}★ • Sửa đánh giá</span>
+                    </button>
+                    <button
+                      v-else
+                      type="button"
+                      @click="openReviewModal(item)"
+                      class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-lg border border-amber-200 transition-colors"
+                    >
+                      <Star class="w-3 h-3 fill-amber-500 text-amber-500" />
+                      <span>Đánh giá</span>
+                    </button>
+                  </template>
+                </div>
               </div>
             </div>
             <div class="px-4 py-3.5 bg-slate-50 border-t border-slate-200 space-y-1.5 text-xs">
@@ -281,7 +321,7 @@
         </div>
 
         <!-- Footer -->
-        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <button
             v-if="selectedOrder.status === 'PENDING'"
             type="button"
@@ -291,6 +331,24 @@
           >
             {{ cancelingId === selectedOrder.orderId ? 'Đang hủy...' : 'Hủy đơn hàng' }}
           </button>
+          <div v-else-if="selectedOrder.status === 'DELIVERED'" class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="openReturnModal(selectedOrder)"
+              :disabled="actionOrderId === selectedOrder.orderId"
+              class="px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs rounded-xl transition-colors disabled:opacity-50"
+            >
+              Trả hàng / Hoàn tiền
+            </button>
+            <button
+              type="button"
+              @click="handleConfirmReceived(selectedOrder)"
+              :disabled="actionOrderId === selectedOrder.orderId"
+              class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors disabled:opacity-50"
+            >
+              {{ actionOrderId === selectedOrder.orderId ? 'Đang xử lý...' : 'Đã nhận được hàng' }}
+            </button>
+          </div>
           <span v-else class="text-xs text-slate-400">
             {{ selectedOrder.status === 'CONFIRMED' ? 'Đơn đã được xác nhận, không thể tự hủy.' : '' }}
           </span>
@@ -304,6 +362,88 @@
         </div>
       </div>
     </div>
+
+    <!-- Modal Yêu cầu Trả hàng / Hoàn tiền -->
+    <div
+      v-if="returnModal.open"
+      @click.self="returnModal.open = false"
+      class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+    >
+      <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-black text-slate-900">Trả hàng / Hoàn tiền #{{ returnModal.order?.orderId }}</h3>
+          <button @click="returnModal.open = false" class="p-1 hover:bg-slate-100 rounded-full">
+            <XCircle class="w-5 h-5 text-slate-400" />
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">Vui lòng nhập lý do (sản phẩm bị lỗi, rách, giao sai sách...) để Admin xem xét hoàn tiền cho bạn.</p>
+        <textarea
+          v-model="returnModal.reason"
+          rows="3"
+          placeholder="VD: Sách bị rách bìa / Giao nhầm tập..."
+          class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-amber-400 outline-none"
+        ></textarea>
+        <div class="flex justify-end gap-2">
+          <button @click="returnModal.open = false" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-xl">Hủy</button>
+          <button
+            @click="submitReturnRequest"
+            :disabled="isSubmittingReturn"
+            class="px-5 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl disabled:opacity-50"
+          >
+            {{ isSubmittingReturn ? 'Đang gửi...' : 'Gửi yêu cầu' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Đánh giá sản phẩm -->
+    <div
+      v-if="reviewModal.open"
+      @click.self="reviewModal.open = false"
+      class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+    >
+      <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-black text-slate-900">
+            {{ reviewModal.isEdit ? 'Sửa đánh giá sản phẩm' : 'Đánh giá sản phẩm' }}
+          </h3>
+          <button @click="reviewModal.open = false" class="p-1 hover:bg-slate-100 rounded-full">
+            <XCircle class="w-5 h-5 text-slate-400" />
+          </button>
+        </div>
+        <p class="text-sm font-bold text-slate-800 line-clamp-2">{{ reviewModal.item?.bookTitle }}</p>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-600">Chất lượng:</span>
+          <div class="flex items-center gap-1">
+            <button
+              v-for="s in 5"
+              :key="s"
+              type="button"
+              @click="reviewModal.rating = s"
+              class="p-1 transition-transform hover:scale-110"
+            >
+              <Star class="w-6 h-6" :class="s <= reviewModal.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'" />
+            </button>
+          </div>
+        </div>
+        <textarea
+          v-model="reviewModal.comment"
+          rows="3"
+          placeholder="Chia sẻ cảm nhận của bạn về cuốn sách này..."
+          class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#308ce8]/40 outline-none"
+        ></textarea>
+        <div class="flex justify-end gap-2">
+          <button @click="reviewModal.open = false" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-xl">Hủy</button>
+          <button
+            @click="submitReview"
+            :disabled="isSubmittingReview"
+            class="px-5 py-2 text-xs font-bold text-white bg-[#308ce8] hover:bg-blue-600 rounded-xl disabled:opacity-50"
+          >
+            {{ isSubmittingReview ? 'Đang lưu...' : (reviewModal.isEdit ? 'Cập nhật đánh giá' : 'Gửi đánh giá') }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -312,9 +452,10 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   Search, RefreshCw, Truck, CheckCircle2, XCircle, ChevronRight,
-  ShoppingBasket, Clock, PackageCheck, MapPin, CreditCard
+  ShoppingBasket, Clock, PackageCheck, MapPin, CreditCard, Star
 } from 'lucide-vue-next';
 import { OrderService } from '../services/order.service';
+import { ReviewService } from '../services/review.service';
 
 const router = useRouter();
 
@@ -323,6 +464,9 @@ const STATUS_TABS = [
   { value: 'PENDING', label: 'Chờ xác nhận' },
   { value: 'CONFIRMED', label: 'Đã xác nhận' },
   { value: 'SHIPPING', label: 'Đang giao' },
+  { value: 'DELIVERED', label: 'Đã giao' },
+  { value: 'RETURN_REQUESTED', label: 'Trả hàng/Hoàn tiền' },
+  { value: 'RETURNED', label: 'Đã trả hàng' },
   { value: 'COMPLETED', label: 'Hoàn thành' },
   { value: 'CANCELED', label: 'Đã hủy' }
 ];
@@ -333,12 +477,28 @@ const activeTab = ref('ALL');
 const isLoading = ref(true);
 const selectedOrder = ref(null);
 const cancelingId = ref(null);
+const actionOrderId = ref(null);
+const myReviewsMap = ref({});
+const returnModal = ref({ open: false, order: null, reason: '' });
+const isSubmittingReturn = ref(false);
+const reviewModal = ref({ open: false, item: null, rating: 5, comment: '', isEdit: false });
+const isSubmittingReview = ref(false);
 
 const fetchMyOrders = async () => {
   isLoading.value = true;
   try {
-    const res = await OrderService.getMyOrders();
-    orders.value = Array.isArray(res.data) ? res.data : [];
+    const [ordersRes, reviewsRes] = await Promise.all([
+      OrderService.getMyOrders(),
+      ReviewService.getMyReviews().catch(() => ({ data: [] }))
+    ]);
+    orders.value = Array.isArray(ordersRes.data) ? ordersRes.data : [];
+    const map = {};
+    if (Array.isArray(reviewsRes.data)) {
+      for (const r of reviewsRes.data) {
+        map[r.orderDetailId] = { rating: r.rating, comment: r.comment || '' };
+      }
+    }
+    myReviewsMap.value = map;
   } catch (err) {
     console.error('Lỗi tải lịch sử đơn hàng:', err);
   } finally {
@@ -403,6 +563,9 @@ const getStatusBadgeClass = (status) => {
 
 const getStatusIconBox = (status) => {
   const s = (status || '').toUpperCase();
+  if (s === 'DELIVERED') return 'bg-teal-50 text-teal-600';
+  if (s === 'RETURN_REQUESTED') return 'bg-orange-50 text-orange-600';
+  if (s === 'RETURNED') return 'bg-purple-50 text-purple-600';
   if (s === 'COMPLETED') return 'bg-emerald-50 text-emerald-600';
   if (s === 'SHIPPING') return 'bg-blue-50 text-blue-600';
   if (s === 'CONFIRMED') return 'bg-indigo-50 text-indigo-600';
@@ -443,6 +606,86 @@ const handleCancelOrder = async (order) => {
     alert(err.response?.data?.message || 'Không thể hủy đơn hàng này!');
   } finally {
     cancelingId.value = null;
+  }
+};
+
+const syncUpdatedOrder = (updated) => {
+  const idx = orders.value.findIndex(o => o.orderId === updated.orderId);
+  if (idx !== -1) orders.value[idx] = updated;
+  if (selectedOrder.value?.orderId === updated.orderId) selectedOrder.value = updated;
+};
+
+const handleConfirmReceived = async (order) => {
+  actionOrderId.value = order.orderId;
+  try {
+    const res = await OrderService.confirmReceived(order.orderId);
+    syncUpdatedOrder(res.data);
+    const firstItem = (res.data?.orderDetails || [])[0];
+    if (firstItem) {
+      openReviewModal(firstItem);
+    }
+  } catch (err) {
+    alert(err.response?.data?.message || 'Không thể xác nhận đã nhận hàng!');
+  } finally {
+    actionOrderId.value = null;
+  }
+};
+
+const openReturnModal = (order) => {
+  returnModal.value = { open: true, order, reason: '' };
+};
+
+const submitReturnRequest = async () => {
+  if (!returnModal.value.reason.trim()) {
+    alert('Vui lòng nhập lý do trả hàng / hoàn tiền!');
+    return;
+  }
+  isSubmittingReturn.value = true;
+  try {
+    const res = await OrderService.requestReturn(returnModal.value.order.orderId, returnModal.value.reason);
+    syncUpdatedOrder(res.data);
+    returnModal.value.open = false;
+  } catch (err) {
+    alert(err.response?.data?.message || 'Không thể gửi yêu cầu trả hàng!');
+  } finally {
+    isSubmittingReturn.value = false;
+  }
+};
+
+const openReviewModal = (item) => {
+  const existing = myReviewsMap.value[item.orderDetailId];
+  reviewModal.value = {
+    open: true,
+    item,
+    rating: existing ? existing.rating : 5,
+    comment: existing ? existing.comment : '',
+    isEdit: Boolean(existing)
+  };
+};
+
+const submitReview = async () => {
+  if (!reviewModal.value.item) return;
+  isSubmittingReview.value = true;
+  try {
+    const detailId = reviewModal.value.item.orderDetailId;
+    const payload = {
+      rating: reviewModal.value.rating,
+      comment: reviewModal.value.comment
+    };
+    if (reviewModal.value.isEdit) {
+      await ReviewService.updateReview(detailId, payload);
+    } else {
+      await ReviewService.createReview({ orderDetailId: detailId, ...payload });
+    }
+    myReviewsMap.value = {
+      ...myReviewsMap.value,
+      [detailId]: { rating: payload.rating, comment: payload.comment }
+    };
+    reviewModal.value.open = false;
+  } catch (err) {
+    alert(err.response?.data?.message || 'Không thể gửi đánh giá!');
+  } finally {
+    isSubmittingReview.value = false;
   }
 };
 </script>

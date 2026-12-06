@@ -160,7 +160,7 @@
 
                       <template v-if="order.status === 'SHIPPING'">
                         <button
-                          @click="openActionModal(order, 'COMPLETED')"
+                          @click="openActionModal(order, 'DELIVERED')"
                           class="px-3 py-1.5 bg-emerald-500 text-white text-xs font-bold rounded-lg hover:bg-emerald-600 transition-all"
                         >
                           Hoàn thành
@@ -258,7 +258,7 @@
         <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
           <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <h3 class="text-base font-black text-slate-900">
-              {{ actionModal.targetStatus === 'COMPLETED' ? `Xác nhận giao thành công #${actionModal.order?.orderId}` : `Báo giao thất bại #${actionModal.order?.orderId}` }}
+              {{ actionModal.targetStatus === 'DELIVERED' ? `Xác nhận giao thành công #${actionModal.order?.orderId}` : `Báo giao thất bại #${actionModal.order?.orderId}` }}
             </h3>
             <button @click="actionModal.open = false" class="p-1 hover:bg-slate-200 rounded-full">
               <XCircle class="w-5 h-5 text-slate-400" />
@@ -266,7 +266,7 @@
           </div>
 
           <div class="p-6 space-y-4">
-            <div v-if="actionModal.targetStatus === 'COMPLETED'" class="space-y-2">
+            <div v-if="actionModal.targetStatus === 'DELIVERED'" class="space-y-2">
               <label class="text-xs font-bold text-slate-700 block">Ảnh bằng chứng giao hàng (tùy chọn)</label>
               <input
                 type="file"
@@ -284,12 +284,12 @@
 
             <div class="space-y-1.5">
               <label class="text-xs font-bold text-slate-700">
-                {{ actionModal.targetStatus === 'COMPLETED' ? 'Ghi chú giao hàng (tùy chọn)' : 'Lý do giao thất bại / Hủy đơn *' }}
+                {{ actionModal.targetStatus === 'DELIVERED' ? 'Ghi chú giao hàng (tùy chọn)' : 'Lý do giao thất bại / Hủy đơn *' }}
               </label>
               <textarea
                 v-model="actionModal.note"
                 rows="3"
-                :placeholder="actionModal.targetStatus === 'COMPLETED' ? 'VD: Đã giao tận tay khách hàng...' : 'VD: Khách không nghe máy 3 lần / Khách từ chối nhận hàng...'"
+                :placeholder="actionModal.targetStatus === 'DELIVERED' ? 'VD: Đã giao tận tay khách hàng...' : 'VD: Khách không nghe máy 3 lần / Khách từ chối nhận hàng...'"
                 class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-[#308ce8] outline-none resize-none"
               ></textarea>
             </div>
@@ -308,10 +308,10 @@
                 :disabled="isSubmitting || isUploadingProof"
                 :class="[
                   'flex-[2] h-11 text-white font-extrabold text-sm rounded-xl transition-all disabled:opacity-50',
-                  actionModal.targetStatus === 'COMPLETED' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
+                  actionModal.targetStatus === 'DELIVERED' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
                 ]"
               >
-                {{ isSubmitting ? 'Đang cập nhật...' : (actionModal.targetStatus === 'COMPLETED' ? 'Xác nhận Đã giao' : 'Xác nhận Hủy giao') }}
+                {{ isSubmitting ? 'Đang cập nhật...' : (actionModal.targetStatus === 'DELIVERED' ? 'Xác nhận Đã giao' : 'Xác nhận Hủy giao') }}
               </button>
             </div>
           </div>
@@ -330,6 +330,7 @@ import { OrderService } from '../services/order.service';
 const STATUS_TABS = [
   { value: 'ALL', label: 'Tất cả' },
   { value: 'SHIPPING', label: 'Đang giao' },
+  { value: 'DELIVERED', label: 'Đã giao' },
   { value: 'COMPLETED', label: 'Hoàn thành' },
   { value: 'CANCELED', label: 'Đã hủy' }
 ];
@@ -411,6 +412,7 @@ const formatDateTime = (dt) => {
 const formatOrderStatus = (status) => {
   const s = (status || '').toUpperCase();
   if (s === 'SHIPPING') return 'Đang giao';
+  if (s === 'DELIVERED') return 'Đã giao (Chờ khách xác nhận)';
   if (s === 'COMPLETED') return 'Hoàn thành';
   if (s === 'CANCELED') return 'Đã hủy';
   return status || '-';
@@ -418,6 +420,7 @@ const formatOrderStatus = (status) => {
 
 const getStatusBadgeClass = (status) => {
   const s = (status || '').toUpperCase();
+  if (s === 'DELIVERED') return 'bg-teal-50 text-teal-700';
   if (s === 'COMPLETED') return 'bg-emerald-50 text-emerald-700';
   if (s === 'SHIPPING') return 'bg-blue-50 text-blue-700';
   if (s === 'CANCELED') return 'bg-rose-50 text-rose-700';
