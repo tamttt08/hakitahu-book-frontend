@@ -38,6 +38,11 @@
                 :class="route.path === '/admin/vouchers' ? '' : 'text-slate-600 hover:bg-slate-100 font-semibold'">
                 <Ticket class="w-5 h-5" /> Khuyến mãi
             </router-link>
+            <router-link to="/admin/reviews" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all"
+                active-class="bg-[#ec5b13]/10 text-[#ec5b13] border border-[#ec5b13]/20 font-bold"
+                :class="route.path === '/admin/reviews' ? '' : 'text-slate-600 hover:bg-slate-100 font-semibold'">
+                <MessageSquare class="w-5 h-5" /> Đánh giá
+            </router-link>
 
             <div class="pt-4 pb-2">
                 <p class="px-4 text-[10px] uppercase tracking-widest text-slate-400 font-bold">Cài đặt</p>
@@ -70,7 +75,7 @@
 
 <script setup>
 import { useRoute, useRouter } from 'vue-router';
-import { BookOpen, Book, LayoutGrid, ShoppingCart, Users, Ticket, Settings, LogOut } from 'lucide-vue-next';
+import { BookOpen, Book, LayoutGrid, ShoppingCart, Users, Ticket, MessageSquare, Settings, LogOut } from 'lucide-vue-next';
 import { AuthService } from '../services/auth.service';
 
 const route = useRoute();

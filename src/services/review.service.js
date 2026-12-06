@@ -15,5 +15,14 @@ export const ReviewService = {
     },
     updateReview(orderDetailId, payload) {
         return api.put(`/reviews/by-detail/${orderDetailId}`, payload);
+    },
+    adminGetAllReviews() {
+        return api.get('/reviews/admin/all');
+    },
+    adminToggleVisibility(reviewId) {
+        return api.put(`/reviews/admin/${reviewId}/toggle-visibility`);
+    },
+    adminDeleteReview(reviewId) {
+        return api.delete(`/reviews/admin/${reviewId}`);
     }
 };
