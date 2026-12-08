@@ -17,16 +17,6 @@
                 :class="route.path === '/shipper/orders' ? '' : 'text-slate-600 hover:bg-slate-100 font-semibold'">
                 <ShoppingCart class="w-5 h-5" /> Đơn hàng
             </router-link>
-
-            <div class="pt-4 pb-2">
-                <p class="px-4 text-[10px] uppercase tracking-widest text-slate-400 font-bold">Cài đặt</p>
-            </div>
-
-            <router-link to="/shipper/config" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all"
-                active-class="bg-[#308ce8]/10 text-[#308ce8] border border-[#308ce8]/20 font-bold"
-                :class="route.path === '/shipper/config' ? '' : 'text-slate-600 hover:bg-slate-100 font-semibold'">
-                <Settings class="w-5 h-5" /> Cấu hình hệ thống
-            </router-link>
         </nav>
 
         <div class="p-4 mt-auto border-t border-slate-200">

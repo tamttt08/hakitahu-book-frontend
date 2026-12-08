@@ -20,9 +20,7 @@ import AdminStockReceipts from '../views/AdminStockReceipts.vue';
 import AdminStatistics from '../views/AdminStatistics.vue';
 import NewArrivals from '../views/NewArrivals.vue';
 import Promotions from '../views/Promotions.vue';
-import AdminConfig from '../views/AdminConfig.vue';
 import ShipperOrders from '../views/ShipperOrders.vue';
-import ShipperConfig from '../views/ShipperConfig.vue';
 import VerifyEmail from '../views/VerifyEmail.vue';
 import OAuth2Redirect from '../views/OAuth2Redirect.vue';
 import ForgotPassword from '../views/ForgotPassword.vue';
@@ -62,12 +60,10 @@ const routes = [
     { path: '/admin/reviews', component: AdminReviews, meta: { requiresAuth: true, requiredRole: 'admin' } },
     { path: '/admin/stock-receipts', component: AdminStockReceipts, meta: { requiresAuth: true, requiredRole: 'admin' } },
     { path: '/admin/statistics', component: AdminStatistics, meta: { requiresAuth: true, requiredRole: 'admin' } },
-    { path: '/admin/config', component: AdminConfig, meta: { requiresAuth: true, requiredRole: 'admin' } },
 
     // === 5. CÁC TRANG GIAO HÀNG (Chỉ Shipper mới được vào) ===
     { path: '/shipper', redirect: '/shipper/orders' },
     { path: '/shipper/orders', component: ShipperOrders, meta: { requiresAuth: true, requiredRole: 'shipper' } },
-    { path: '/shipper/config', component: ShipperConfig, meta: { requiresAuth: true, requiredRole: 'shipper' } },
 ];
 
 const router = createRouter({
