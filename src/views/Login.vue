@@ -28,7 +28,12 @@
                 </div>
 
                 <!-- Link Quên mật khẩu -->
-                <div class="flex justify-end mt-1 mb-2">
+                <div class="flex justify-between items-center mt-1 mb-2">
+                    <label class="inline-flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
+                        <input type="checkbox" v-model="rememberMe"
+                            class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                        <span>Ghi nhớ đăng nhập</span>
+                    </label>
                     <router-link to="/forgot-password" class="text-sm text-blue-600 hover:underline">
                         Quên mật khẩu?
                     </router-link>
@@ -67,7 +72,9 @@ import { useCart } from '../composables/useCart';
 const router = useRouter();
 const route = useRoute();
 const { fetchCart } = useCart();
-const formData = reactive({ username: '', password: '' });
+const savedUsername = localStorage.getItem('rememberedUsername');
+const formData = reactive({ username: savedUsername || '', password: '' });
+const rememberMe = ref(Boolean(savedUsername));
 const error = ref(route.query.error === 'locked' ? 'Tài khoản của bạn đã bị khóa bởi quản trị viên!' : '');
 const showPassword = ref(false); // Biến kiểm soát ẩn/hiện mật khẩu
 
@@ -81,6 +88,13 @@ const handleSubmit = async () => {
 
         localStorage.setItem('token', token);
         localStorage.setItem('user', JSON.stringify(user));
+
+        // Lưu hoặc xóa tên đăng nhập theo tùy chọn Ghi nhớ đăng nhập
+        if (rememberMe.value) {
+            localStorage.setItem('rememberedUsername', formData.username);
+        } else {
+            localStorage.removeItem('rememberedUsername');
+        }
 
         // Đồng bộ giỏ hàng ngay khi đăng nhập thành công
         await fetchCart();
