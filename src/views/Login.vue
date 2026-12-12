@@ -116,7 +116,12 @@ const handleSubmit = async () => {
         }
         
     } catch (err) {
-        error.value = err.response?.data || 'Sai thông tin đăng nhập!';
+        const msg = err.response?.data?.message || err.response?.data || '';
+        if (typeof msg === 'string' && msg.toLowerCase().includes('bad credentials')) {
+            error.value = 'Sai tên đăng nhập hoặc mật khẩu!';
+        } else {
+            error.value = (typeof msg === 'string' && msg) ? msg : 'Sai tên đăng nhập hoặc mật khẩu!';
+        }
     }
 };
 
