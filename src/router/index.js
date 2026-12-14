@@ -21,6 +21,7 @@ import AdminStatistics from '../views/AdminStatistics.vue';
 import NewArrivals from '../views/NewArrivals.vue';
 import Promotions from '../views/Promotions.vue';
 import ShipperOrders from '../views/ShipperOrders.vue';
+import ShipperProfile from '../views/ShipperProfile.vue';
 import VerifyEmail from '../views/VerifyEmail.vue';
 import OAuth2Redirect from '../views/OAuth2Redirect.vue';
 import ForgotPassword from '../views/ForgotPassword.vue';
@@ -64,6 +65,7 @@ const routes = [
     // === 5. CÁC TRANG GIAO HÀNG (Chỉ Shipper mới được vào) ===
     { path: '/shipper', redirect: '/shipper/orders' },
     { path: '/shipper/orders', component: ShipperOrders, meta: { requiresAuth: true, requiredRole: 'shipper' } },
+    { path: '/shipper/profile', component: ShipperProfile, meta: { requiresAuth: true, requiredRole: 'shipper' } },
 ];
 
 const router = createRouter({

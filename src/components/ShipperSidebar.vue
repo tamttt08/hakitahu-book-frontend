@@ -17,6 +17,12 @@
                 :class="route.path === '/shipper/orders' ? '' : 'text-slate-600 hover:bg-slate-100 font-semibold'">
                 <ShoppingCart class="w-5 h-5" /> Đơn hàng
             </router-link>
+
+            <router-link to="/shipper/profile" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all"
+                active-class="bg-[#308ce8]/10 text-[#308ce8] border border-[#308ce8]/20 font-bold"
+                :class="route.path === '/shipper/profile' ? '' : 'text-slate-600 hover:bg-slate-100 font-semibold'">
+                <User class="w-5 h-5" /> Hồ sơ cá nhân
+            </router-link>
         </nav>
 
         <div class="p-4 mt-auto border-t border-slate-200">
@@ -42,7 +48,7 @@
 
 <script setup>
 import { useRoute, useRouter } from 'vue-router';
-import { Truck, ShoppingCart, Settings, LogOut } from 'lucide-vue-next';
+import { Truck, ShoppingCart, User, Settings, LogOut } from 'lucide-vue-next';
 import { AuthService } from '../services/auth.service';
 
 const route = useRoute();
