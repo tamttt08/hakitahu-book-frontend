@@ -203,19 +203,24 @@ const selectedCategoryId = ref(null);
 const maxPrice = ref(1000000);
 const sortBy = ref('newest');
 const searchKeyword = ref('');
+const aiSearchUsed = ref(false);
 
 // Tải dữ liệu thật từ Database (kèm khuyến mãi đang hoạt động)
 const fetchCategoriesAndBooks = async () => {
   isLoading.value = true;
   try {
+    const q = searchKeyword.value.trim();
     const [booksRes, categoriesRes, promoRes] = await Promise.all([
-      BookService.getAllBooks(),
+      q ? BookService.aiSearchBooks(q) : BookService.getAllBooks(),
       CategoryService.getAllCategories(),
       PromotionService.getActivePromotions().catch(() => ({ data: [] }))
     ]);
 
+    const rawBooks = q ? (booksRes.data?.books || []) : (booksRes.data || []);
+    aiSearchUsed.value = q ? Boolean(booksRes.data?.aiUsed) : false;
+
     // Chỉ lấy sách và danh mục đang hoạt động (status === true)
-    const activeBooks = (booksRes.data || []).filter(b => b.status === true);
+    const activeBooks = rawBooks.filter(b => b.status === true);
     const activePromos = Array.isArray(promoRes.data) ? promoRes.data : [];
 
     books.value = applyPromotionsToBooks(activeBooks, activePromos);
@@ -232,6 +237,8 @@ const syncFromRouteQuery = () => {
   searchKeyword.value = route.query.q ? String(route.query.q).trim() : '';
   if (route.query.catId) {
     selectedCategoryId.value = Number(route.query.catId);
+  } else if (searchKeyword.value) {
+    selectedCategoryId.value = null;
   }
 };
 
@@ -242,6 +249,7 @@ onMounted(() => {
 
 watch(() => route.query, () => {
   syncFromRouteQuery();
+  fetchCategoriesAndBooks();
 });
 
 // Đếm số lượng sách của từng danh mục
@@ -264,17 +272,11 @@ const filteredBooks = computed(() => {
     // 2. Lọc theo giá thực tế (ưu tiên giá sau giảm nếu đang sale)
     const effectivePrice = book.salePrice ?? book.price ?? 0;
     const matchPrice = effectivePrice <= maxPrice.value;
-    // 3. Lọc theo từ khóa tìm kiếm trên Header
-    const q = searchKeyword.value.toLowerCase();
-    const matchKeyword = !q ||
-      book.title?.toLowerCase().includes(q) ||
-      book.author?.toLowerCase().includes(q);
-
-    return matchCategory && matchPrice && matchKeyword;
+    return matchCategory && matchPrice;
   });
 
-  // 4. Sắp xếp (so sánh giá theo salePrice)
-  if (sortBy.value === 'newest') {
+  // 4. Sắp xếp (nếu đang tìm kiếm ở chế độ mặc định thì giữ nguyên thứ tự phù hợp nhất từ AI/Server)
+  if (sortBy.value === 'newest' && !searchKeyword.value) {
     result.sort((a, b) => b.bookId - a.bookId);
   } else if (sortBy.value === 'price-asc') {
     result.sort((a, b) => (a.salePrice ?? a.price ?? 0) - (b.salePrice ?? b.price ?? 0));
