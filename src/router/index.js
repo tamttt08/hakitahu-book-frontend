@@ -18,6 +18,7 @@ import AdminVouchers from '../views/AdminVouchers.vue';
 import AdminReviews from '../views/AdminReviews.vue';
 import AdminStockReceipts from '../views/AdminStockReceipts.vue';
 import AdminStatistics from '../views/AdminStatistics.vue';
+import AdminChat from '../views/AdminChat.vue';
 import NewArrivals from '../views/NewArrivals.vue';
 import Promotions from '../views/Promotions.vue';
 import ShipperOrders from '../views/ShipperOrders.vue';
@@ -61,6 +62,7 @@ const routes = [
     { path: '/admin/reviews', component: AdminReviews, meta: { requiresAuth: true, requiredRole: 'admin' } },
     { path: '/admin/stock-receipts', component: AdminStockReceipts, meta: { requiresAuth: true, requiredRole: 'admin' } },
     { path: '/admin/statistics', component: AdminStatistics, meta: { requiresAuth: true, requiredRole: 'admin' } },
+    { path: '/admin/chat', component: AdminChat, meta: { requiresAuth: true, requiredRole: 'admin' } },
 
     // === 5. CÁC TRANG GIAO HÀNG (Chỉ Shipper mới được vào) ===
     { path: '/shipper', redirect: '/shipper/orders' },

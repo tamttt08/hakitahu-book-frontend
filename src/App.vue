@@ -12,6 +12,9 @@
     <!-- Modal chọn số lượng thêm vào giỏ hàng toàn cục -->
     <AddToCartModal />
 
+    <!-- Chat trực tuyến với người bán -->
+    <ChatWidget />
+
     <!-- Toast thông báo Giỏ hàng toàn cục -->
     <div
       v-if="cartToast.show"
@@ -30,6 +33,7 @@ import { useRoute } from 'vue-router';
 import Header from './components/Header.vue';
 import Footer from './components/Footer.vue';
 import AddToCartModal from './components/AddToCartModal.vue';
+import ChatWidget from './components/ChatWidget.vue';
 import { useCart } from './composables/useCart';
 
 const route = useRoute();

@@ -207,7 +207,7 @@
       <div class="flex flex-col items-center text-center p-6 bg-white rounded-xl border border-slate-100">
         <Truck class="w-8 h-8 text-[#308ce8] mb-3" />
         <h4 class="font-bold mb-1">Giao hàng nhanh</h4>
-        <p class="text-xs text-slate-500">Miễn phí vận chuyển cho đơn trên 500k</p>
+        <p class="text-xs text-slate-500">Giao hàng toàn quốc</p>
       </div>
       <div class="flex flex-col items-center text-center p-6 bg-white rounded-xl border border-slate-100">
         <Headphones class="w-8 h-8 text-[#308ce8] mb-3" />
