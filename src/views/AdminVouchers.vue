@@ -85,7 +85,7 @@
                                                 {{ v.code }}
                                             </span>
                                             <span class="block text-[11px] font-bold uppercase text-slate-400">
-                                                {{ v.discountType === 'PERCENT' ? 'Giảm theo %' : 'Giảm tiền trực tiếp' }}
+                                                {{ v.discountType === 'PERCENT' ? 'Giảm theo %' : (v.discountType === 'FREESHIP' ? 'Miễn phí vận chuyển' : 'Giảm tiền trực tiếp') }}
                                             </span>
                                         </div>
                                     </div>
@@ -94,7 +94,7 @@
                                 <!-- Mức giảm & Điều kiện -->
                                 <td class="py-4 px-6">
                                     <div class="font-extrabold text-[#ec5b13]">
-                                        {{ v.discountType === 'PERCENT' ? `Giảm ${Number(v.discountValue)}%` : `Giảm ${formatPrice(v.discountValue)}` }}
+                                        {{ v.discountType === 'PERCENT' ? `Giảm ${Number(v.discountValue)}%` : (v.discountType === 'FREESHIP' ? `Freeship tối đa ${formatPrice(v.discountValue)}` : `Giảm ${formatPrice(v.discountValue)}`) }}
                                     </div>
                                     <div class="text-xs text-slate-500 mt-0.5 space-y-0.5">
                                         <p>Đơn tối thiểu: <span class="font-semibold text-slate-700">{{ formatPrice(v.minOrderValue) }}</span></p>
@@ -183,6 +183,7 @@
                                         class="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:border-[#ec5b13] outline-none">
                                         <option value="PERCENT">Phần trăm (%)</option>
                                         <option value="FIXED">Số tiền cố định (VNĐ)</option>
+                                        <option value="FREESHIP">Miễn phí vận chuyển (Freeship)</option>
                                     </select>
                                 </div>
                             </div>

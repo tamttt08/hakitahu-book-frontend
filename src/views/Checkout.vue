@@ -226,10 +226,10 @@
               {{ voucherFeedback.text }}
             </p>
 
-            <!-- Gợi ý nhanh các voucher đang hoạt động -->
-            <div v-if="activeVouchers.length > 0 && !appliedVoucher" class="flex flex-wrap gap-1.5 pt-1">
+            <!-- Gợi ý nhanh các voucher giảm giá sản phẩm đang hoạt động -->
+            <div v-if="productVouchers.length > 0 && !appliedVoucher" class="flex flex-wrap gap-1.5 pt-1">
               <button
-                v-for="v in activeVouchers.slice(0, 4)"
+                v-for="v in productVouchers.slice(0, 4)"
                 :key="v.voucherId"
                 type="button"
                 @click="selectQuickVoucher(v.code)"
@@ -238,6 +238,55 @@
               >
                 {{ v.code }}
               </button>
+            </div>
+
+            <!-- Ô nhập Mã Freeship riêng -->
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <label class="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                <Truck class="w-4 h-4 text-emerald-600" /> Mã miễn phí vận chuyển (Freeship)
+              </label>
+              <div class="flex gap-2">
+                <input
+                  v-model="freeshipInput"
+                  type="text"
+                  placeholder="Nhập mã Freeship..."
+                  :disabled="isApplyingFreeship"
+                  class="flex-1 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 px-3.5 py-2 text-sm uppercase outline-none transition-all"
+                />
+                <button
+                  v-if="!appliedFreeship"
+                  type="button"
+                  @click="applyFreeship"
+                  :disabled="isApplyingFreeship || !freeshipInput.trim()"
+                  class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors disabled:opacity-40 shrink-0"
+                >
+                  {{ isApplyingFreeship ? 'Đang kiểm...' : 'Áp dụng' }}
+                </button>
+                <button
+                  v-else
+                  type="button"
+                  @click="removeFreeship"
+                  class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-xl transition-colors shrink-0"
+                >
+                  Gỡ mã
+                </button>
+              </div>
+              <p v-if="freeshipFeedback.text"
+                :class="['text-xs font-medium', freeshipFeedback.valid ? 'text-emerald-600' : 'text-rose-500']">
+                {{ freeshipFeedback.text }}
+              </p>
+              <div v-if="freeshipVouchers.length > 0 && !appliedFreeship" class="flex flex-wrap gap-1.5 pt-1">
+                <button
+                  v-for="v in freeshipVouchers.slice(0, 4)"
+                  :key="v.voucherId"
+                  type="button"
+                  @click="selectQuickFreeship(v.code)"
+                  class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                  :title="`Đơn tối thiểu ${formatPrice(v.minOrderValue)}`"
+                >
+                  {{ v.code }}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -252,9 +301,13 @@
                 {{ shippingFee === 0 ? 'Miễn phí' : formatPrice(shippingFee) }}
               </span>
             </div>
-            <div v-if="discountAmount > 0" class="flex justify-between text-sm text-emerald-600 font-semibold">
+            <div v-if="productDiscountAmount > 0" class="flex justify-between text-sm text-emerald-600 font-semibold">
               <span>Giảm giá ({{ appliedVoucher?.code }})</span>
-              <span>-{{ formatPrice(discountAmount) }}</span>
+              <span>-{{ formatPrice(productDiscountAmount) }}</span>
+            </div>
+            <div v-if="freeshipDiscountAmount > 0" class="flex justify-between text-sm text-emerald-600 font-semibold">
+              <span>Miễn phí vận chuyển ({{ appliedFreeship?.code }})</span>
+              <span>-{{ formatPrice(freeshipDiscountAmount) }}</span>
             </div>
             <div class="pt-3 border-t border-slate-200 flex justify-between items-end">
               <div>
@@ -474,6 +527,57 @@ const removeVoucher = () => {
   voucherFeedback.text = '';
 };
 
+const freeshipInput = ref('');
+const appliedFreeship = ref(null);
+const isApplyingFreeship = ref(false);
+const freeshipFeedback = reactive({ valid: false, text: '' });
+
+const productVouchers = computed(() =>
+  activeVouchers.value.filter(v => (v.discountType || '').toUpperCase() !== 'FREESHIP')
+);
+const freeshipVouchers = computed(() =>
+  activeVouchers.value.filter(v => (v.discountType || '').toUpperCase() === 'FREESHIP')
+);
+
+const applyFreeship = async () => {
+  const code = freeshipInput.value.trim();
+  if (!code) return;
+
+  isApplyingFreeship.value = true;
+  freeshipFeedback.text = '';
+  try {
+    const res = await OrderService.validateVoucher(code, buildItemsPayload());
+    appliedFreeship.value = res.data;
+    freeshipInput.value = res.data.code;
+    freeshipFeedback.valid = true;
+    freeshipFeedback.text = `${res.data.message} (-${formatPrice(res.data.discountAmount)})`;
+  } catch (err) {
+    appliedFreeship.value = null;
+    freeshipFeedback.valid = false;
+    freeshipFeedback.text = err.response?.data?.message || 'Mã Freeship không hợp lệ!';
+  } finally {
+    isApplyingFreeship.value = false;
+  }
+};
+
+const selectQuickFreeship = (code) => {
+  freeshipInput.value = code;
+  applyFreeship();
+};
+
+const removeFreeship = () => {
+  appliedFreeship.value = null;
+  freeshipInput.value = '';
+  freeshipFeedback.text = '';
+};
+
+const productDiscountAmount = computed(() =>
+  appliedVoucher.value ? Number(appliedVoucher.value.discountAmount || 0) : 0
+);
+const freeshipDiscountAmount = computed(() =>
+  appliedFreeship.value ? Number(appliedFreeship.value.discountAmount || 0) : 0
+);
+
 const submitOrder = async () => {
   errorBanner.value = '';
 
@@ -503,6 +607,7 @@ const submitOrder = async () => {
       note: shippingInfo.note.trim(),
       paymentMethod: paymentMethod.value,
       voucherCode: appliedVoucher.value ? appliedVoucher.value.code : null,
+      freeshipCode: appliedFreeship.value ? appliedFreeship.value.code : null,
       fromCart: isFromCart.value,
       items: buildItemsPayload()
     };

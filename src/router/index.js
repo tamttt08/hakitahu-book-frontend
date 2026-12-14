@@ -18,6 +18,7 @@ import AdminVouchers from '../views/AdminVouchers.vue';
 import AdminReviews from '../views/AdminReviews.vue';
 import AdminStockReceipts from '../views/AdminStockReceipts.vue';
 import AdminStatistics from '../views/AdminStatistics.vue';
+import AdminChat from '../views/AdminChat.vue';
 import NewArrivals from '../views/NewArrivals.vue';
 import Promotions from '../views/Promotions.vue';
 import ShipperOrders from '../views/ShipperOrders.vue';
@@ -61,6 +62,7 @@ const routes = [
     { path: '/admin/reviews', component: AdminReviews, meta: { requiresAuth: true, requiredRole: 'admin' } },
     { path: '/admin/stock-receipts', component: AdminStockReceipts, meta: { requiresAuth: true, requiredRole: 'admin' } },
     { path: '/admin/statistics', component: AdminStatistics, meta: { requiresAuth: true, requiredRole: 'admin' } },
+    { path: '/admin/chat', component: AdminChat, meta: { requiresAuth: true, requiredRole: 'admin' } },
 
     // === 5. CÁC TRANG GIAO HÀNG (Chỉ Shipper mới được vào) ===
     { path: '/shipper', redirect: '/shipper/orders' },
@@ -98,7 +100,14 @@ router.beforeEach((to, from, next) => {
         }
     }
 
-    // 3. Chặn người đã đăng nhập rồi nhưng vẫn cố tình gõ link /login hoặc /register
+    // 3. Tự động đưa Shipper về trang giao hàng nếu vào Trang chủ / Login / Register
+    if (token && user && (user.role || '').toLowerCase() === 'shipper') {
+        if (to.path === '/' || to.path === '/login' || to.path === '/register') {
+            return next('/shipper/orders');
+        }
+    }
+
+    // 4. Chặn người đã đăng nhập rồi nhưng vẫn cố tình gõ link /login hoặc /register
     if ((to.path === '/login' || to.path === '/register') && token) {
         return next('/');
     }
