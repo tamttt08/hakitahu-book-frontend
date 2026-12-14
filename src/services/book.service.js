@@ -11,6 +11,9 @@ export const BookService = {
     getAllBooks() {
         return axios.get(API_URL);
     },
+    aiSearchBooks(q) {
+        return axios.get(`${API_URL}/ai-search`, { params: { q } });
+    },
     getBookById(id) {
         return axios.get(`${API_URL}/${id}`);
     },
