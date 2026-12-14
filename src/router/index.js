@@ -98,7 +98,14 @@ router.beforeEach((to, from, next) => {
         }
     }
 
-    // 3. Chặn người đã đăng nhập rồi nhưng vẫn cố tình gõ link /login hoặc /register
+    // 3. Tự động đưa Shipper về trang giao hàng nếu vào Trang chủ / Login / Register
+    if (token && user && (user.role || '').toLowerCase() === 'shipper') {
+        if (to.path === '/' || to.path === '/login' || to.path === '/register') {
+            return next('/shipper/orders');
+        }
+    }
+
+    // 4. Chặn người đã đăng nhập rồi nhưng vẫn cố tình gõ link /login hoặc /register
     if ((to.path === '/login' || to.path === '/register') && token) {
         return next('/');
     }
