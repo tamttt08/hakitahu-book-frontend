@@ -12,7 +12,8 @@ export const VoucherService = {
         return axios.get(API_URL, getAuthHeader());
     },
     getActiveVouchers() {
-        return axios.get(`${API_URL}/active`);
+        const token = localStorage.getItem('token');
+        return axios.get(`${API_URL}/active`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
     },
     createVoucher(data) {
         return axios.post(API_URL, data, getAuthHeader());

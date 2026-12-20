@@ -416,21 +416,21 @@ const PAYMENT_METHODS = [
   {
     value: 'VNPAY',
     label: 'Cổng thanh toán VNPay',
-    desc: 'Thanh toán qua mã QR VNPay hoặc thẻ ATM nội địa (Mô phỏng)',
+    desc: 'Thanh toán qua mã QR VNPay hoặc thẻ ATM nội địa (VNPay Sandbox)',
     icon: QrCode,
     badge: 'Online'
   },
   {
     value: 'MOMO',
     label: 'Ví điện tử MoMo',
-    desc: 'Quét mã thanh toán siêu tốc qua ví MoMo (Mô phỏng)',
+    desc: 'Quét mã thanh toán siêu tốc qua ví MoMo',
     icon: Wallet,
     badge: 'Online'
   },
   {
     value: 'BANK_TRANSFER',
     label: 'Chuyển khoản ngân hàng (Internet Banking)',
-    desc: 'Chuyển khoản trực tiếp qua hệ thống ngân hàng (Mô phỏng)',
+    desc: 'Chuyển khoản trực tiếp qua hệ thống ngân hàng (VietQR / PayOS)',
     icon: Landmark,
     badge: 'Online'
   }
@@ -475,7 +475,8 @@ const discountAmount = computed(() => {
 
 const totalPrice = computed(() => {
   if (checkoutSubtotal.value <= 0) return 0;
-  return Math.max(0, checkoutSubtotal.value + shippingFee.value - discountAmount.value);
+  const fsDiscount = appliedFreeship.value ? Number(appliedFreeship.value.discountAmount || 0) : 0;
+  return Math.max(0, checkoutSubtotal.value + shippingFee.value - discountAmount.value - fsDiscount);
 });
 
 const formatPrice = (price) => {
@@ -616,8 +617,11 @@ const submitOrder = async () => {
     const data = res.data;
 
     if (data.paymentUrl) {
-      // Nhánh Thanh toán Online -> giữ checkoutSession phòng khi thất bại quay lại, sang cổng thanh toán
-      router.push(data.paymentUrl);
+      if (data.paymentUrl.startsWith('http://') || data.paymentUrl.startsWith('https://')) {
+        window.location.href = data.paymentUrl;
+      } else {
+        router.push(data.paymentUrl);
+      }
     } else {
       // Nhánh COD -> xóa phiên checkout, đồng bộ lại giỏ hàng & sang trang Đặt hàng thành công
       clearCheckoutSession();
