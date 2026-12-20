@@ -4,6 +4,8 @@ import Categories from '../views/Categories.vue';
 import Cart from '../views/Cart.vue';
 import Checkout from '../views/Checkout.vue';
 import PaymentGateway from '../views/PaymentGateway.vue';
+import VnPayCallback from '../views/VnPayCallback.vue';
+import PayOsCallback from '../views/PayOsCallback.vue';
 import ProductDetail from '../views/ProductDetail.vue';
 import OrderSuccess from '../views/OrderSuccess.vue';
 import Profile from '../views/Profile.vue';
@@ -48,6 +50,8 @@ const routes = [
     // === 3. CÁC TRANG CẦN ĐĂNG NHẬP (Dành cho User/Khách hàng) ===
     { path: '/checkout', component: Checkout, meta: { requiresAuth: true } },
     { path: '/payment-gateway', component: PaymentGateway, meta: { requiresAuth: true } },
+    { path: '/vnpay-return', component: VnPayCallback },
+    { path: '/payos-return', component: PayOsCallback },
     { path: '/order-success', component: OrderSuccess, meta: { requiresAuth: true } },
     { path: '/profile', component: Profile, meta: { requiresAuth: true } },
     { path: '/order-history', component: OrderHistory, meta: { requiresAuth: true } },

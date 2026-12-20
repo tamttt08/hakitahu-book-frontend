@@ -16,6 +16,16 @@ export const OrderService = {
     return api.post('/orders/payment-callback', payload);
   },
 
+  // Gửi các tham số vnp_* trả về từ VNPay Sandbox về Backend để xác thực chữ ký
+  verifyVnPayReturn(params) {
+    return api.post('/orders/vnpay-return', params);
+  },
+
+  // Gửi kết quả trả về từ PayOS VietQR về Backend để xác nhận thanh toán
+  verifyPayOsReturn(params) {
+    return api.post('/orders/payos-return', params);
+  },
+
   // Lấy chi tiết 1 đơn hàng
   getOrderById(orderId) {
     return api.get(`/orders/${orderId}`);
