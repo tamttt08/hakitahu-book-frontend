@@ -361,24 +361,34 @@ const goToLogin = () => {
   router.push('/login');
 };
 
+const appendMessageIfMissing = (msg) => {
+  if (!msg) return;
+  if (msg.messageId != null && messages.value.some(m => m.messageId === msg.messageId)) return;
+  messages.value.push(msg);
+};
+
 const handleSend = async () => {
   const text = draft.value.trim();
   if (!text || isSending.value) return;
+  draft.value = '';
   isSending.value = true;
   try {
     const res = await ChatService.sendMessage(text);
     if (res.data?.userMessage) {
-      messages.value.push(res.data.userMessage);
-      if (res.data?.botMessage) {
-        messages.value.push(res.data.botMessage);
+      appendMessageIfMissing(res.data.userMessage);
+      if (Array.isArray(res.data?.botMessages) && res.data.botMessages.length > 0) {
+        res.data.botMessages.forEach(appendMessageIfMissing);
+        markAdminMessagesSeen();
+      } else if (res.data?.botMessage) {
+        appendMessageIfMissing(res.data.botMessage);
         markAdminMessagesSeen();
       }
     } else if (res.data) {
-      messages.value.push(res.data);
+      appendMessageIfMissing(res.data);
     }
-    draft.value = '';
     await scrollToBottom();
   } catch (err) {
+    draft.value = text;
     alert(err.response?.data?.message || 'Không thể gửi tin nhắn!');
   } finally {
     isSending.value = false;
